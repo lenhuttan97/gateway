@@ -40,7 +40,7 @@ public class SecurityConfig {
                 .securityContextRepository(securityContextRepository)
                 .authorizeExchange(authorizeExchangeSpec ->
                         authorizeExchangeSpec.pathMatchers(HttpMethod.OPTIONS).permitAll()
-                                .pathMatchers("/login").permitAll()
+                                .pathMatchers("/login", "/register").permitAll()
 //                                .pathMatchers("/**").permitAll()
                                 .anyExchange().authenticated());
 

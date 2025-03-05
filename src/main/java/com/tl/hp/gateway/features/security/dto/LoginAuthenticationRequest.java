@@ -1,13 +1,14 @@
 package com.tl.hp.gateway.features.security.dto;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
+import lombok.experimental.FieldDefaults;
 
 @Data
+@Builder
 @AllArgsConstructor
 @NoArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class LoginAuthenticationRequest {
-    private String username;
-    private String password;
+    String username;
+    String password;
 }
