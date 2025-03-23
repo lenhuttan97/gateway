@@ -7,5 +7,5 @@ import org.springframework.context.annotation.Configuration;
 @Getter
 @Configuration
 public class RouteConfiguration {
-    private final String eWalletService = "http://localhost:8081";
+    private final String eWalletService = "http://e-wallet-app:8081";
 }
