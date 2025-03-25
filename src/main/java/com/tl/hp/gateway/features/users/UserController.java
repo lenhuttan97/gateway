@@ -1,13 +1,16 @@
 package com.tl.hp.gateway.features.users;
 
+import com.tl.hp.gateway.common.ListData;
 import com.tl.hp.gateway.common.enums.UserRole;
 import com.tl.hp.gateway.common.exception.detail.AuthenticationException;
 import com.tl.hp.gateway.features.users.dto.command.CreateUserCommand;
+import com.tl.hp.gateway.features.users.dto.command.ListAllUserCommand;
 import com.tl.hp.gateway.features.users.dto.command.UpdateUserCommand;
 import com.tl.hp.gateway.features.users.dto.entry.CreateUserEntry;
 import com.tl.hp.gateway.features.users.dto.entry.UpdateUserEntry;
 import com.tl.hp.gateway.features.users.dto.request.CreateUserRequest;
 import com.tl.hp.gateway.features.users.dto.request.UpdateUserRequest;
+import com.tl.hp.gateway.features.users.dto.response.ListAllUserResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -53,5 +56,34 @@ public class UserController {
                 .nickname(request.getNickname())
                 .build();
         return service.update(command);
+    }
+
+    @PreAuthorize("hasRole('ROLE_ADMIN')")
+    @GetMapping(value = "/all", produces = "application/json")
+    Mono<ListData<ListAllUserResponse>> listAllUser(@RequestParam(value = "username", defaultValue = "") String username,
+                                                    @RequestParam(value = "nickname", defaultValue = "") String nickname,
+                                                    @RequestParam(value = "email", defaultValue = "") String email,
+                                                    @RequestParam(value = "enable", required = false) Boolean enable,
+                                                    @RequestParam(value = "page", defaultValue = "0") int page,
+                                                    @RequestParam(value = "size", defaultValue = "20") int size) {
+        ListAllUserCommand command = ListAllUserCommand.builder()
+                .username(username)
+                .nickname(nickname)
+                .email(email)
+                .enable(enable)
+                .page(page)
+                .size(size)
+                .build();
+
+        return service.list(command).map(mapper::mapAll);
+    }
+
+    @GetMapping(produces = "application/json")
+    Mono<ListAllUserResponse> retrieves(Authentication authentication) {
+        ListAllUserCommand command = ListAllUserCommand.builder()
+                .username(authentication.getName())
+                .build();
+
+        return service.retrieves(command).map(mapper::map);
     }
 }

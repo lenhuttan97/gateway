@@ -22,4 +22,16 @@ public interface UserRepository extends JpaRepository<User, String> {
             "from users u " +
             "where u.email = :email", nativeQuery = true)
     Boolean isExistEmail(String email);
+
+    @Query(value = "select  " +
+            " count(*) " +
+            "from users u  " +
+            "where (:username = '' or u.username ilike concat('%', :username, '%')) " +
+            "and (:nickname = '' or u.nickname ilike concat('%', :nickname, '%')) " +
+            "and (:email = '' or u.email ilike concat('%', :email, '%')) " +
+            "and (:isEnable = '' or cast(u.is_enable as varchar) = :isEnable) " , nativeQuery = true)
+    Integer total(String username,
+                  String nickname,
+                  String email,
+                  String isEnable);
 }
