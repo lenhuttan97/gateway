@@ -4,10 +4,11 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
-import javax.crypto.SecretKeyFactory;
-import javax.crypto.spec.PBEKeySpec;
-import java.security.NoSuchAlgorithmException;
-import java.security.spec.InvalidKeySpecException;
+import javax.crypto.Cipher;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.SecretKeySpec;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.Base64;
 
 @Component
@@ -21,16 +22,35 @@ public class SecurityPasswordEncoder implements PasswordEncoder {
     @Value("${security.password.encoder.keyLength}")
     private Integer keyLength;
 
+    public SecretKey getFixedSecretKey() throws Exception {
+        byte[] keyBytes = secret.getBytes(StandardCharsets.UTF_8);
+        MessageDigest sha = MessageDigest.getInstance("SHA-256");
+        keyBytes = sha.digest(keyBytes);
+        return new SecretKeySpec(keyBytes, "AES");
+    }
 
     @Override
     public String encode(CharSequence rawPassword) {
         try {
-            byte[] result = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA512")
-                    .generateSecret(new PBEKeySpec(rawPassword.toString().toCharArray(), secret.getBytes(), iteration, keyLength))
-                    .getEncoded();
-            return Base64.getEncoder().encodeToString(result);
-        } catch (NoSuchAlgorithmException | InvalidKeySpecException ex) {
+            SecretKey secretKey = getFixedSecretKey();
+            Cipher cipher = Cipher.getInstance("AES");
+            cipher.init(Cipher.ENCRYPT_MODE, secretKey);
+            byte[] encryptedBytes = cipher.doFinal(rawPassword.toString().getBytes());
+            return Base64.getEncoder().encodeToString(encryptedBytes);
+        } catch (Exception ex) {
             throw new RuntimeException(ex);
+        }
+    }
+
+    public String decode(String encryptedData) {
+        try{
+            SecretKey secretKey = getFixedSecretKey();
+            Cipher cipher = Cipher.getInstance("AES");
+            cipher.init(Cipher.DECRYPT_MODE, secretKey);
+            byte[] decryptedBytes = cipher.doFinal(Base64.getDecoder().decode(encryptedData));
+            return new String(decryptedBytes);
+        } catch (Exception e){
+            throw new RuntimeException(e);
         }
     }
 

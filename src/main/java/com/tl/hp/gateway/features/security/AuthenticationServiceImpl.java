@@ -1,36 +1,76 @@
 package com.tl.hp.gateway.features.security;
 
+import com.tl.hp.gateway.common.enums.UserRole;
 import com.tl.hp.gateway.common.exception.detail.AuthenticationException;
+import com.tl.hp.gateway.common.exception.detail.BadRequestException;
+import com.tl.hp.gateway.config.security.CustomUserDetails;
 import com.tl.hp.gateway.config.security.JwtUtil;
 import com.tl.hp.gateway.config.security.SecurityPasswordEncoder;
 import com.tl.hp.gateway.features.security.dto.LoginAuthenticationRequest;
 import com.tl.hp.gateway.features.security.dto.LoginAuthenticationResponse;
-import com.tl.hp.gateway.features.users.UserService;
+import com.tl.hp.gateway.features.security.dto.RegisterAuthenticationRequest;
+import com.tl.hp.gateway.features.security.dto.RegisterAuthenticationResponse;
+import com.tl.hp.gateway.features.users.User;
+import com.tl.hp.gateway.features.users.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
 
-import static java.util.Objects.isNull;
+import java.util.List;
+
 
 @Service
 public class AuthenticationServiceImpl implements AuthenticationService {
     @Autowired
-    private UserService userService;
+    private UserRepository userRepository;
     @Autowired
     private SecurityPasswordEncoder passwordEncoder;
     @Autowired
     private JwtUtil jwtUtil;
+    @Autowired
+    private AuthenticationMapper mapper;
 
     @Override
     public Mono<LoginAuthenticationResponse> login(LoginAuthenticationRequest request) {
-        return userService.findByUsername(request.getUsername())
-                .map(userDetail -> {
-                    if (!passwordEncoder.encode(request.getPassword()).equals(userDetail.getPassword())) {
-                        throw new AuthenticationException("Login false.");
+        return Mono.just(request)
+                .publishOn(Schedulers.boundedElastic())
+                .map(req -> {
+                   User user =  userRepository.findByUsername(request.getUsername())
+                           .orElseThrow(() -> new AuthenticationException("Wrong username"));
+
+                    if (!passwordEncoder.encode(request.getPassword()).equals(user.getPassword())) {
+                        throw new AuthenticationException("Wrong password");
                     }
-                    return new LoginAuthenticationResponse(jwtUtil.generateToken(userDetail));
+
+                    return new LoginAuthenticationResponse(jwtUtil.generateToken(CustomUserDetails.builder()
+                            .username(user.getUsername())
+                            .enabled(user.getIsEnable())
+                            .password(user.getPassword())
+                            .roles(user.getRoles())
+                            .build()));
+                });
+    }
+
+    @Override
+    public Mono<RegisterAuthenticationResponse> register(RegisterAuthenticationRequest request) {
+        return Mono.just(request)
+                .publishOn(Schedulers.boundedElastic())
+                .map(req -> {
+                    if (userRepository.isExistUsername(req.getUsername())){
+                        throw new BadRequestException("Username Is Exist!");
+                    }
+
+                    if (userRepository.isExistEmail(req.getEmail())){
+                        throw new BadRequestException("Email Is Exist!");
+                    }
+                     return mapper.map(userRepository.save(User.builder()
+                             .username(req.getUsername())
+                             .password(passwordEncoder.encode(request.getPassword()))
+                             .roles(List.of(UserRole.ROLE_USER))
+                             .email(req.getEmail())
+                             .nickname(req.getNickname())
+                             .build()));
                 });
     }
 }
