@@ -1,13 +1,17 @@
 package com.tl.hp.gateway.features.users;
 
 import com.tl.hp.gateway.common.ListData;
+import com.tl.hp.gateway.common.exception.detail.AuthenticationException;
 import com.tl.hp.gateway.common.exception.detail.BadRequestException;
 import com.tl.hp.gateway.common.exception.detail.ResourceNotFoundException;
+import com.tl.hp.gateway.config.security.SecurityPasswordEncoder;
 import com.tl.hp.gateway.features.users.dao.UserDao;
+import com.tl.hp.gateway.features.users.dto.command.ChangePasswordUserCommand;
 import com.tl.hp.gateway.features.users.dto.command.CreateUserCommand;
 import com.tl.hp.gateway.features.users.dto.command.ListAllUserCommand;
 import com.tl.hp.gateway.features.users.dto.command.UpdateUserCommand;
 import com.tl.hp.gateway.features.users.dto.entry.CreateUserEntry;
+import com.tl.hp.gateway.features.users.dto.entry.GetPasswordUserEntry;
 import com.tl.hp.gateway.features.users.dto.entry.ListAllUserEntry;
 import com.tl.hp.gateway.features.users.dto.entry.UpdateUserEntry;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,6 +31,8 @@ public class UserServiceImpl implements UserService {
     private UserRepository userRepository;
     @Autowired
     private UserDao userDao;
+    @Autowired
+    private SecurityPasswordEncoder passwordEncoder;
 
     @Override
     public Mono<CreateUserEntry> create(CreateUserCommand createUserCommand) {
@@ -110,7 +116,7 @@ public class UserServiceImpl implements UserService {
                 .publishOn(Schedulers.boundedElastic())
                 .map(c -> {
                     List<ListAllUserEntry> entries = userDao.listAll(
-                           "",
+                            "",
                             "",
                             "",
                             "true",
@@ -120,5 +126,50 @@ public class UserServiceImpl implements UserService {
 
                     return entries.get(0);
                 });
+    }
+
+    @Override
+    public Mono<GetPasswordUserEntry> getPassword(String username) {
+        return Mono.just(username)
+                .publishOn(Schedulers.boundedElastic())
+                .map(u -> {
+                    User user = userRepository.findByUsername(u)
+                            .orElseThrow(() -> new ResourceNotFoundException("User"));
+                    return GetPasswordUserEntry.builder()
+                            .username(user.getUsername())
+                            .password(passwordEncoder.decode(user.getPassword()))
+                            .lastUpdated(null)
+                            .build();
+                });
+    }
+
+    @Override
+    public Mono<Void> changePassword(ChangePasswordUserCommand command) {
+        return Mono.just(command)
+                .publishOn(Schedulers.boundedElastic())
+                .doOnNext(c -> {
+                    User user =  userRepository.findByUsername(c.getUsername())
+                            .orElseThrow(() -> new AuthenticationException("Wrong username"));
+
+                    if (!passwordEncoder.encode(c.getOldPassword()).equals(user.getPassword())) {
+                        throw new AuthenticationException("Wrong password");
+                    }
+
+                    user.setPassword(passwordEncoder.encode(c.getNewPassword()));
+                    userRepository.save(user);
+                })
+                .then();
+    }
+
+    @Override
+    public Mono<Void> delete(String s) {
+        return Mono.just(s)
+                .publishOn(Schedulers.boundedElastic())
+                .doOnNext(username -> userRepository.findByUsername(username)
+                        .ifPresent(user -> {
+                            user.setIsEnable(false);
+                            userRepository.save(user);
+                        }))
+                .then();
     }
 }

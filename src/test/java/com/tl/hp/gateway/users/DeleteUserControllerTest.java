@@ -2,6 +2,7 @@ package com.tl.hp.gateway.users;
 
 import com.tl.hp.gateway.common.WithMockAuthUserRole;
 import com.tl.hp.gateway.features.users.UserRepository;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,7 +19,7 @@ import static com.tl.hp.gateway.common.ConstantURL.USER;
 @Sql(scripts = {"/sql/delete.sql",
         "/sql/users/insert-into-user.sql"}, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_CLASS)
 @Sql(scripts = "/sql/delete.sql", executionPhase = Sql.ExecutionPhase.AFTER_TEST_CLASS)
-public class RetrievesAllUserControllerTest {
+public class DeleteUserControllerTest {
     @Autowired
     private WebTestClient testClient;
     @Autowired
@@ -26,21 +27,16 @@ public class RetrievesAllUserControllerTest {
 
     @Test
     @WithMockAuthUserRole
-    void checkDataResult_1(){
-        testClient.get()
+    void whenDeleteSuccess(){
+        testClient.delete()
                 .uri(uriBuilder -> uriBuilder
                         .path(USER)
-                        .build())
+                        .path("/{username}")
+                        .build("user"))
                 .exchange()
                 .expectStatus()
-                .isOk()
-                .expectBody()
-                .jsonPath("$.id").isEqualTo("8d544fa8-2d38-4ffc-ad62-252e92c3c98a")
-                .jsonPath("$.username").isEqualTo("user")
-                .jsonPath("$.email").isEqualTo("user@gmail.com")
-                .jsonPath("$.nickname").isEqualTo("user")
-                .jsonPath("$.enable").isEqualTo("true")
-                .jsonPath("$.created_at").isEqualTo("2025-03-04T17:00:20.443Z")
-                .jsonPath("$.last_login").isEqualTo(null);
+                .isNoContent();
+
+        Assertions.assertEquals(false, userRepository.findById("8d544fa8-2d38-4ffc-ad62-252e92c3c98a").get().getIsEnable());
     }
 }

@@ -3,15 +3,20 @@ package com.tl.hp.gateway.features.users;
 import com.tl.hp.gateway.common.ListData;
 import com.tl.hp.gateway.common.enums.UserRole;
 import com.tl.hp.gateway.common.exception.detail.AuthenticationException;
+import com.tl.hp.gateway.features.users.dto.command.ChangePasswordUserCommand;
 import com.tl.hp.gateway.features.users.dto.command.CreateUserCommand;
 import com.tl.hp.gateway.features.users.dto.command.ListAllUserCommand;
 import com.tl.hp.gateway.features.users.dto.command.UpdateUserCommand;
 import com.tl.hp.gateway.features.users.dto.entry.CreateUserEntry;
 import com.tl.hp.gateway.features.users.dto.entry.UpdateUserEntry;
+import com.tl.hp.gateway.features.users.dto.request.ChangePasswordUserRequest;
 import com.tl.hp.gateway.features.users.dto.request.CreateUserRequest;
 import com.tl.hp.gateway.features.users.dto.request.UpdateUserRequest;
+import com.tl.hp.gateway.features.users.dto.response.GetPasswordUserResponse;
 import com.tl.hp.gateway.features.users.dto.response.ListAllUserResponse;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -85,5 +90,39 @@ public class UserController {
                 .build();
 
         return service.retrieves(command).map(mapper::map);
+    }
+
+    @DeleteMapping(value = "/{username}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    Mono<Void> delete(Authentication authentication,
+                      @PathVariable("username") String username) {
+        if (!authentication.getAuthorities().contains(new SimpleGrantedAuthority(UserRole.ROLE_ADMIN.name()))
+                && !authentication.getName().equals(username)) {
+            throw new AuthenticationException("Username");
+        }
+
+        return service.delete(username).then();
+    }
+
+    @GetMapping(value = "/{username}/password", produces = "application/json")
+    Mono<GetPasswordUserResponse> getPassword(Authentication authentication,
+                                              @PathVariable("username") String username) {
+        if (!authentication.getAuthorities().contains(new SimpleGrantedAuthority(UserRole.ROLE_ADMIN.name()))
+                && !authentication.getName().equals(username)) {
+            throw new AuthenticationException("Username");
+        }
+        return service.getPassword(username).map(mapper::map);
+    }
+
+    @PutMapping(value = "/{username}/password", produces = "application/json")
+    Mono<Void> changePassword(Authentication authentication,
+                              @PathVariable("username") String username,
+                              @RequestBody @Valid ChangePasswordUserRequest request) {
+        if (!authentication.getAuthorities().contains(new SimpleGrantedAuthority(UserRole.ROLE_ADMIN.name()))
+                && !authentication.getName().equals(username)) {
+            throw new AuthenticationException("Username");
+        }
+        ChangePasswordUserCommand command = mapper.map(username, request);
+        return service.changePassword(command).then();
     }
 }
