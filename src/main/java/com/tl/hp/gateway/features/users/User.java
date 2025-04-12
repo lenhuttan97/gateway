@@ -27,7 +27,7 @@ import java.util.List;
                 "u.email, " +
                 "u.is_enable as enable," +
                 "u.created_at as createdAt, " +
-                "null as lastLogin " +
+                "u.last_login as lastLogin " +
                 "from users u " +
                 "where (:username = '' or u.username ilike concat('%', :username, '%')) " +
                 "and (:usernameExact = '' or u.username = :usernameExact) " +

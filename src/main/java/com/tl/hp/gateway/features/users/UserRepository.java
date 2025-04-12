@@ -1,6 +1,8 @@
 package com.tl.hp.gateway.features.users;
 
+import jakarta.transaction.Transactional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 import java.util.Optional;
@@ -34,4 +36,11 @@ public interface UserRepository extends JpaRepository<User, String> {
                   String nickname,
                   String email,
                   String isEnable);
+
+    @Transactional
+    @Modifying
+    @Query(value = "update users  " +
+            "set last_login = now() " +
+            "where username = :username", nativeQuery = true)
+    void updateLastLogin(String username);
 }
