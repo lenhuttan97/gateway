@@ -43,6 +43,8 @@ public class AuthenticationServiceImpl implements AuthenticationService {
                         throw new AuthenticationException("Wrong password");
                     }
 
+                    userRepository.updateLastLogin(req.getUsername());
+
                     return new LoginAuthenticationResponse(jwtUtil.generateToken(CustomUserDetails.builder()
                             .username(user.getUsername())
                             .enabled(user.getIsEnable())
