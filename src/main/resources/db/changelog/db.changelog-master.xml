@@ -6,4 +6,5 @@
         http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
     <include file="users/2025-03-04-create-table-users.xml" relativeToChangelogFile="true"/>
     <include file="users/2025-04-12-add-columns.xml" relativeToChangelogFile="true"/>
+    <include file="users/2025-04-13-insert-init-data.xml" relativeToChangelogFile="true"/>
 </databaseChangeLog>
