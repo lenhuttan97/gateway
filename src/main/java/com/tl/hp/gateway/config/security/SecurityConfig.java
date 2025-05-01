@@ -41,7 +41,7 @@ public class SecurityConfig {
                 .authorizeExchange(authorizeExchangeSpec ->
                         authorizeExchangeSpec.pathMatchers(HttpMethod.OPTIONS).permitAll()
                                 .pathMatchers("/login", "/register").permitAll()
-//                                .pathMatchers("/**").permitAll()
+                                .pathMatchers("/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                                 .anyExchange().authenticated());
 
 
