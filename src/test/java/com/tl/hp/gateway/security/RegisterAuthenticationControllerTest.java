@@ -42,7 +42,7 @@ public class RegisterAuthenticationControllerTest {
                 .expectBody()
                 .jsonPath("$.username").isEqualTo("user_1")
                 .jsonPath("$.email").isEqualTo("user_1@gmail.com")
-                .jsonPath("$.nickname").isEqualTo("user_1");
+                .jsonPath("$.token").isNotEmpty();
     }
 
 

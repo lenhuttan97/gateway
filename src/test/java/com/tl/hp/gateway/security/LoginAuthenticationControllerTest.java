@@ -39,7 +39,9 @@ public class LoginAuthenticationControllerTest {
                 .expectStatus()
                 .isOk()
                 .expectBody()
-                .jsonPath("$.token").isNotEmpty();
+                .jsonPath("$.token").isNotEmpty()
+                .jsonPath("$.username").isEqualTo("admin")
+                .jsonPath("$.email").isEqualTo("admin@gmail.com");
     }
 
 
