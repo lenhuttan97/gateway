@@ -111,21 +111,11 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public Mono<ListAllUserEntry> retrieves(ListAllUserCommand command) {
+    public Mono<User> retrieves(ListAllUserCommand command) {
         return Mono.just(command)
                 .publishOn(Schedulers.boundedElastic())
-                .map(c -> {
-                    List<ListAllUserEntry> entries = userDao.listAll(
-                            "",
-                            "",
-                            "",
-                            "true",
-                            c.getUsername(),
-                            0, 1
-                    );
-
-                    return entries.get(0);
-                });
+                .map(c -> userRepository.findByUsername(c.getUsername())
+                        .orElseThrow(() -> new ResourceNotFoundException("User")));
     }
 
     @Override
@@ -148,7 +138,7 @@ public class UserServiceImpl implements UserService {
         return Mono.just(command)
                 .publishOn(Schedulers.boundedElastic())
                 .doOnNext(c -> {
-                    User user =  userRepository.findByUsername(c.getUsername())
+                    User user = userRepository.findByUsername(c.getUsername())
                             .orElseThrow(() -> new AuthenticationException("Wrong username"));
 
                     if (!passwordEncoder.encode(c.getOldPassword()).equals(user.getPassword())) {

@@ -9,6 +9,7 @@ import com.tl.hp.gateway.features.users.dto.entry.ListAllUserEntry;
 import com.tl.hp.gateway.features.users.dto.request.ChangePasswordUserRequest;
 import com.tl.hp.gateway.features.users.dto.response.GetPasswordUserResponse;
 import com.tl.hp.gateway.features.users.dto.response.ListAllUserResponse;
+import com.tl.hp.gateway.features.users.dto.response.RetrieveUserResponse;
 import org.mapstruct.Mapper;
 import org.mapstruct.ReportingPolicy;
 
@@ -20,7 +21,7 @@ public interface UserMapper {
 
     ListData<ListAllUserResponse> mapAll(ListData<ListAllUserEntry> entries);
 
-    ListAllUserResponse map(ListAllUserEntry entry);
+    RetrieveUserResponse mapRetrieve(User entry);
 
     GetPasswordUserResponse map(GetPasswordUserEntry entry);
 

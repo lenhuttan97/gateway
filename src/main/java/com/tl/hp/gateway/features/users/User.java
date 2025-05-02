@@ -1,12 +1,15 @@
 package com.tl.hp.gateway.features.users;
 
 import com.tl.hp.gateway.common.enums.UserRole;
+import com.tl.hp.gateway.features.users.common.UserSetting;
 import com.tl.hp.gateway.features.users.dto.entry.ListAllUserEntry;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.UpdateTimestamp;
+import org.hibernate.type.SqlTypes;
 
 import java.time.Instant;
 import java.util.List;
@@ -77,6 +80,14 @@ public class User {
 
     @Column(name = "nickname")
     String nickname;
+
+    @Builder.Default
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "setting", columnDefinition = "jsonb")
+    UserSetting userSetting = new UserSetting();
+
+    @Column(name = "last_login")
+    Instant lastLogin;
 
     @CreationTimestamp
     @Column(name = "created_at")

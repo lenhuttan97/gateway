@@ -14,6 +14,7 @@ import com.tl.hp.gateway.features.users.dto.request.CreateUserRequest;
 import com.tl.hp.gateway.features.users.dto.request.UpdateUserRequest;
 import com.tl.hp.gateway.features.users.dto.response.GetPasswordUserResponse;
 import com.tl.hp.gateway.features.users.dto.response.ListAllUserResponse;
+import com.tl.hp.gateway.features.users.dto.response.RetrieveUserResponse;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -84,8 +85,8 @@ public class UserController {
     }
 
     @GetMapping(value = "/{username}", produces = "application/json")
-    Mono<ListAllUserResponse> retrieves(Authentication authentication,
-                                        @PathVariable("username") String username) {
+    Mono<RetrieveUserResponse> retrieves(Authentication authentication,
+                                         @PathVariable("username") String username) {
 
         if (!authentication.getAuthorities().contains(new SimpleGrantedAuthority(UserRole.ROLE_ADMIN.name()))
                 && !authentication.getName().equals(username)) {
@@ -96,7 +97,7 @@ public class UserController {
                 .username(username)
                 .build();
 
-        return service.retrieves(command).map(mapper::map);
+        return service.retrieves(command).map(mapper::mapRetrieve);
     }
 
     @DeleteMapping(value = "/{username}")

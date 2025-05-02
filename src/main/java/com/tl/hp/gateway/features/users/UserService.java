@@ -19,7 +19,7 @@ public interface UserService extends CreateService<CreateUserEntry, CreateUserCo
         UpdateService<UpdateUserEntry, UpdateUserCommand>,
         ListService<ListData<ListAllUserEntry>, ListAllUserCommand>,
         DeleteService<Void, String> {
-    Mono<ListAllUserEntry> retrieves(ListAllUserCommand command);
+    Mono<User> retrieves(ListAllUserCommand command);
     Mono<GetPasswordUserEntry> getPassword(String username);
     Mono<Void> changePassword(ChangePasswordUserCommand command);
 }
