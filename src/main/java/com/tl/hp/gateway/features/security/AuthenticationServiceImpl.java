@@ -9,7 +9,6 @@ import com.tl.hp.gateway.config.security.SecurityPasswordEncoder;
 import com.tl.hp.gateway.features.security.dto.LoginAuthenticationRequest;
 import com.tl.hp.gateway.features.security.dto.LoginAuthenticationResponse;
 import com.tl.hp.gateway.features.security.dto.RegisterAuthenticationRequest;
-import com.tl.hp.gateway.features.security.dto.RegisterAuthenticationResponse;
 import com.tl.hp.gateway.features.users.User;
 import com.tl.hp.gateway.features.users.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,16 +27,14 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     private SecurityPasswordEncoder passwordEncoder;
     @Autowired
     private JwtUtil jwtUtil;
-    @Autowired
-    private AuthenticationMapper mapper;
 
     @Override
     public Mono<LoginAuthenticationResponse> login(LoginAuthenticationRequest request) {
         return Mono.just(request)
                 .publishOn(Schedulers.boundedElastic())
                 .map(req -> {
-                   User user =  userRepository.findByUsername(request.getUsername())
-                           .orElseThrow(() -> new AuthenticationException("Wrong username"));
+                    User user = userRepository.findByUsername(request.getUsername())
+                            .orElseThrow(() -> new AuthenticationException("Wrong username"));
 
                     if (!passwordEncoder.encode(request.getPassword()).equals(user.getPassword())) {
                         throw new AuthenticationException("Wrong password");
@@ -45,34 +42,50 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 
                     userRepository.updateLastLogin(req.getUsername());
 
-                    return new LoginAuthenticationResponse(jwtUtil.generateToken(CustomUserDetails.builder()
-                            .username(user.getUsername())
-                            .enabled(user.getIsEnable())
-                            .password(user.getPassword())
-                            .roles(user.getRoles())
-                            .build()));
+                    return new LoginAuthenticationResponse(
+                            jwtUtil.generateToken(CustomUserDetails.builder()
+                                    .username(user.getUsername())
+                                    .enabled(user.getIsEnable())
+                                    .password(user.getPassword())
+                                    .roles(user.getRoles())
+                                    .build()),
+                            user.getUsername(),
+                            user.getEmail()
+                    );
                 });
     }
 
     @Override
-    public Mono<RegisterAuthenticationResponse> register(RegisterAuthenticationRequest request) {
+    public Mono<LoginAuthenticationResponse> register(RegisterAuthenticationRequest request) {
         return Mono.just(request)
                 .publishOn(Schedulers.boundedElastic())
                 .map(req -> {
-                    if (userRepository.isExistUsername(req.getUsername())){
+                    if (userRepository.isExistUsername(req.getUsername())) {
                         throw new BadRequestException("Username Is Exist!");
                     }
 
-                    if (userRepository.isExistEmail(req.getEmail())){
+                    if (userRepository.isExistEmail(req.getEmail())) {
                         throw new BadRequestException("Email Is Exist!");
                     }
-                     return mapper.map(userRepository.save(User.builder()
-                             .username(req.getUsername())
-                             .password(passwordEncoder.encode(request.getPassword()))
-                             .roles(List.of(UserRole.ROLE_USER))
-                             .email(req.getEmail())
-                             .nickname(req.getNickname())
-                             .build()));
+
+                    User user = userRepository.save(User.builder()
+                            .username(req.getUsername())
+                            .password(passwordEncoder.encode(request.getPassword()))
+                            .roles(List.of(UserRole.ROLE_USER))
+                            .email(req.getEmail())
+                            .nickname(req.getNickname())
+                            .build());
+
+                    return new LoginAuthenticationResponse(
+                            jwtUtil.generateToken(CustomUserDetails.builder()
+                                    .username(user.getUsername())
+                                    .enabled(user.getIsEnable())
+                                    .password(user.getPassword())
+                                    .roles(user.getRoles())
+                                    .build()),
+                            user.getUsername(),
+                            user.getEmail()
+                    );
                 });
     }
 }

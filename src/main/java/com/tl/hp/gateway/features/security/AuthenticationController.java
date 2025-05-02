@@ -4,7 +4,6 @@ package com.tl.hp.gateway.features.security;
 import com.tl.hp.gateway.features.security.dto.LoginAuthenticationRequest;
 import com.tl.hp.gateway.features.security.dto.LoginAuthenticationResponse;
 import com.tl.hp.gateway.features.security.dto.RegisterAuthenticationRequest;
-import com.tl.hp.gateway.features.security.dto.RegisterAuthenticationResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -24,7 +23,7 @@ public class AuthenticationController {
     }
 
     @PostMapping("/register")
-    public Mono<RegisterAuthenticationResponse> register(@RequestBody RegisterAuthenticationRequest request) {
+    public Mono<LoginAuthenticationResponse> register(@RequestBody RegisterAuthenticationRequest request) {
         return service.register(request);
     }
 }

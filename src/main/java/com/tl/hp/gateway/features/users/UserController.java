@@ -83,10 +83,17 @@ public class UserController {
         return service.list(command).map(mapper::mapAll);
     }
 
-    @GetMapping(produces = "application/json")
-    Mono<ListAllUserResponse> retrieves(Authentication authentication) {
+    @GetMapping(value = "/{username}", produces = "application/json")
+    Mono<ListAllUserResponse> retrieves(Authentication authentication,
+                                        @PathVariable("username") String username) {
+
+        if (!authentication.getAuthorities().contains(new SimpleGrantedAuthority(UserRole.ROLE_ADMIN.name()))
+                && !authentication.getName().equals(username)) {
+            throw new AuthenticationException("Username");
+        }
+
         ListAllUserCommand command = ListAllUserCommand.builder()
-                .username(authentication.getName())
+                .username(username)
                 .build();
 
         return service.retrieves(command).map(mapper::map);

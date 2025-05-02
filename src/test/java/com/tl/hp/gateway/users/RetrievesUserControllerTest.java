@@ -30,7 +30,8 @@ public class RetrievesUserControllerTest {
         testClient.get()
                 .uri(uriBuilder -> uriBuilder
                         .path(USER)
-                        .build())
+                        .path("/{username}")
+                        .build("user"))
                 .exchange()
                 .expectStatus()
                 .isOk()
