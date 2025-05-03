@@ -5,11 +5,9 @@ import com.tl.hp.gateway.common.exception.detail.AuthenticationException;
 import com.tl.hp.gateway.common.exception.detail.BadRequestException;
 import com.tl.hp.gateway.common.exception.detail.ResourceNotFoundException;
 import com.tl.hp.gateway.config.security.SecurityPasswordEncoder;
+import com.tl.hp.gateway.features.users.common.UserSetting;
 import com.tl.hp.gateway.features.users.dao.UserDao;
-import com.tl.hp.gateway.features.users.dto.command.ChangePasswordUserCommand;
-import com.tl.hp.gateway.features.users.dto.command.CreateUserCommand;
-import com.tl.hp.gateway.features.users.dto.command.ListAllUserCommand;
-import com.tl.hp.gateway.features.users.dto.command.UpdateUserCommand;
+import com.tl.hp.gateway.features.users.dto.command.*;
 import com.tl.hp.gateway.features.users.dto.entry.CreateUserEntry;
 import com.tl.hp.gateway.features.users.dto.entry.GetPasswordUserEntry;
 import com.tl.hp.gateway.features.users.dto.entry.ListAllUserEntry;
@@ -149,6 +147,31 @@ public class UserServiceImpl implements UserService {
                     userRepository.save(user);
                 })
                 .then();
+    }
+
+    @Override
+    public Mono<UserSetting> updateSetting(UpdateSettingUserCommand command) {
+        return Mono.just(command)
+                .publishOn(Schedulers.boundedElastic())
+                .map(c -> {
+                    User user = userRepository.findByUsername(c.getUsername())
+                            .orElseThrow(() -> new ResourceNotFoundException("Username"));
+
+                    UserSetting setting = user.getUserSetting();
+                    if (isNull(setting)){
+                        setting = new UserSetting();
+                    }
+                    setting.setLanguage(c.getLanguage());
+                    setting.setTheme(c.getTheme());
+
+                    user.setUserSetting(setting);
+                    user = userRepository.save(user);
+
+                    return UserSetting.builder()
+                            .theme(user.getUserSetting().getTheme())
+                            .language(user.getUserSetting().getLanguage())
+                            .build();
+                });
     }
 
     @Override

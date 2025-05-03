@@ -3,10 +3,8 @@ package com.tl.hp.gateway.features.users;
 import com.tl.hp.gateway.common.ListData;
 import com.tl.hp.gateway.common.enums.UserRole;
 import com.tl.hp.gateway.common.exception.detail.AuthenticationException;
-import com.tl.hp.gateway.features.users.dto.command.ChangePasswordUserCommand;
-import com.tl.hp.gateway.features.users.dto.command.CreateUserCommand;
-import com.tl.hp.gateway.features.users.dto.command.ListAllUserCommand;
-import com.tl.hp.gateway.features.users.dto.command.UpdateUserCommand;
+import com.tl.hp.gateway.features.users.common.UserSetting;
+import com.tl.hp.gateway.features.users.dto.command.*;
 import com.tl.hp.gateway.features.users.dto.entry.CreateUserEntry;
 import com.tl.hp.gateway.features.users.dto.entry.UpdateUserEntry;
 import com.tl.hp.gateway.features.users.dto.request.ChangePasswordUserRequest;
@@ -132,5 +130,20 @@ public class UserController {
         }
         ChangePasswordUserCommand command = mapper.map(username, request);
         return service.changePassword(command).then();
+    }
+
+    @PutMapping(value = "/{username}/setting", consumes = "application/json", produces = "application/json")
+    Mono<UserSetting> updateSetting(Authentication authentication,
+                                    @PathVariable("username") String username,
+                                    @RequestBody @Valid UserSetting request) {
+
+        if (!authentication.getAuthorities().contains(new SimpleGrantedAuthority(UserRole.ROLE_ADMIN.name()))
+                && !authentication.getName().equals(username)) {
+            throw new AuthenticationException("Username");
+        }
+
+        UpdateSettingUserCommand command = mapper.map(username, request);
+
+        return service.updateSetting(command);
     }
 }
