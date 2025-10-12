@@ -1,11 +1,13 @@
 package com.tl.hp.gateway.users;
 
+import com.tl.hp.gateway.common.ContainersConfig;
 import com.tl.hp.gateway.common.WithMockAuthAdminRole;
 import com.tl.hp.gateway.features.users.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.reactive.server.WebTestClient;
@@ -15,6 +17,7 @@ import static com.tl.hp.gateway.common.ConstantURL.USER;
 @ActiveProfiles(value = "test")
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
+@Import(ContainersConfig.class)
 @Sql(scripts = {"/sql/delete.sql",
         "/sql/users/insert-into-user.sql"}, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_CLASS)
 @Sql(scripts = "/sql/delete.sql", executionPhase = Sql.ExecutionPhase.AFTER_TEST_CLASS)
@@ -42,7 +45,7 @@ public class ListAllUserControllerTest {
                 .jsonPath("$.data[0].email").isEqualTo("admin@gmail.com")
                 .jsonPath("$.data[0].nickname").isEqualTo("admin")
                 .jsonPath("$.data[0].enable").isEqualTo("true")
-                .jsonPath("$.data[0].created_at").isEqualTo("2025-03-04T17:00:20.443Z")
+                .jsonPath("$.data[0].created_at").isEqualTo("2025-03-04T10:00:20.443Z")
                 .jsonPath("$.data[0].last_login").isEqualTo(null);
     }
 
@@ -68,7 +71,7 @@ public class ListAllUserControllerTest {
                 .jsonPath("$.data[0].email").isEqualTo("admin@gmail.com")
                 .jsonPath("$.data[0].nickname").isEqualTo("admin")
                 .jsonPath("$.data[0].enable").isEqualTo("true")
-                .jsonPath("$.data[0].created_at").isEqualTo("2025-03-04T17:00:20.443Z")
+                .jsonPath("$.data[0].created_at").isEqualTo("2025-03-04T10:00:20.443Z")
                 .jsonPath("$.data[0].last_login").isEqualTo(null);
     }
 }

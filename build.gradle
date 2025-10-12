@@ -31,7 +31,6 @@ dependencies {
 	implementation 'org.liquibase:liquibase-core'
 	implementation 'org.springdoc:springdoc-openapi-starter-webflux-ui:2.8.6'
 	developmentOnly 'org.springframework.boot:spring-boot-devtools'
-//	implementation 'com.vladmihalcea:hibernate-types-60:2.21.1'
 
 	implementation 'org.springframework.cloud:spring-cloud-starter-netflix-eureka-client'
 
@@ -49,6 +48,11 @@ dependencies {
 
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
 	testImplementation 'org.springframework.security:spring-security-test'
+	testImplementation 'org.springframework.boot:spring-boot-testcontainers'
+	testImplementation 'org.testcontainers:testcontainers'
+	testImplementation 'org.testcontainers:junit-jupiter'
+	testImplementation 'org.testcontainers:postgresql'
+
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 	testImplementation 'com.unboundid:unboundid-ldapsdk'
 }

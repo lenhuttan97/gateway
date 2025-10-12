@@ -1,11 +1,13 @@
 package com.tl.hp.gateway.users;
 
+import com.tl.hp.gateway.common.ContainersConfig;
 import com.tl.hp.gateway.common.WithMockAuthUserRole;
 import com.tl.hp.gateway.features.users.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.reactive.server.WebTestClient;
@@ -15,6 +17,7 @@ import static com.tl.hp.gateway.common.ConstantURL.USER;
 @ActiveProfiles(value = "test")
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
+@Import(ContainersConfig.class)
 @Sql(scripts = {"/sql/delete.sql",
         "/sql/users/insert-into-user.sql"}, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_CLASS)
 @Sql(scripts = "/sql/delete.sql", executionPhase = Sql.ExecutionPhase.AFTER_TEST_CLASS)
@@ -41,7 +44,7 @@ public class RetrievesUserControllerTest {
                 .jsonPath("$.email").isEqualTo("user@gmail.com")
                 .jsonPath("$.nickname").isEqualTo("user")
                 .jsonPath("$.is_enable").isEqualTo("true")
-                .jsonPath("$.created_at").isEqualTo("2025-03-04T17:00:20.443Z")
+                .jsonPath("$.created_at").isEqualTo("2025-03-04T10:00:20.443Z")
                 .jsonPath("$.last_login").isEqualTo(null)
                 .jsonPath("$.setting").isEqualTo(null)
         ;
