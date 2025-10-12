@@ -7,11 +7,11 @@
     <changeSet id="20250501-1" author="tanle">
         <preConditions>
             <not>
-                <columnExists tableName="users" columnName="setting"/>
+                <columnExists tableName="auth_users" columnName="setting"/>
             </not>
         </preConditions>
 
-        <addColumn tableName="users">
+        <addColumn tableName="auth_users">
             <column name="setting" type="jsonb">
                 <constraints nullable="true"/>
             </column>

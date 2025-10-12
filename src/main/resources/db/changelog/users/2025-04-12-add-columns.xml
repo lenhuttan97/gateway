@@ -7,11 +7,11 @@
     <changeSet id="20250412-1" author="tanle">
         <preConditions>
             <not>
-                <columnExists tableName="users" columnName="last_login"/>
+                <columnExists tableName="auth_users" columnName="last_login"/>
             </not>
         </preConditions>
 
-        <addColumn tableName="users">
+        <addColumn tableName="auth_users">
             <column name="last_login" type="timestamp">
                 <constraints nullable="true"/>
             </column>

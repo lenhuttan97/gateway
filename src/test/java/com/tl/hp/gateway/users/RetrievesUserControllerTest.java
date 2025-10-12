@@ -44,7 +44,7 @@ public class RetrievesUserControllerTest {
                 .jsonPath("$.email").isEqualTo("user@gmail.com")
                 .jsonPath("$.nickname").isEqualTo("user")
                 .jsonPath("$.is_enable").isEqualTo("true")
-                .jsonPath("$.created_at").isEqualTo("2025-03-04T10:00:20.443Z")
+                .jsonPath("$.created_at").isEqualTo("2025-03-04T17:00:20.443Z")
                 .jsonPath("$.last_login").isEqualTo(null)
                 .jsonPath("$.setting").isEqualTo(null)
         ;

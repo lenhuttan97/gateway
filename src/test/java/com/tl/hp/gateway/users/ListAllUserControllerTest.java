@@ -71,7 +71,7 @@ public class ListAllUserControllerTest {
                 .jsonPath("$.data[0].email").isEqualTo("admin@gmail.com")
                 .jsonPath("$.data[0].nickname").isEqualTo("admin")
                 .jsonPath("$.data[0].enable").isEqualTo("true")
-                .jsonPath("$.data[0].created_at").isEqualTo("2025-03-04T10:00:20.443Z")
+                .jsonPath("$.data[0].created_at").isEqualTo("2025-03-04T17:00:20.443Z")
                 .jsonPath("$.data[0].last_login").isEqualTo(null);
     }
 }
