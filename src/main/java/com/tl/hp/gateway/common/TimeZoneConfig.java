@@ -10,7 +10,7 @@ public class TimeZoneConfig {
 
     @PostConstruct
     public void executeAfterMain() {
-        TimeZone.setDefault(TimeZone.getTimeZone("UTC"));
+        TimeZone.setDefault(TimeZone.getTimeZone("GMT+07:00"));
     }
 
 }
