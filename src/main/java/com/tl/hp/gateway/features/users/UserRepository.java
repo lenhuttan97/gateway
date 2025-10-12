@@ -9,25 +9,25 @@ import java.util.Optional;
 
 public interface UserRepository extends JpaRepository<User, String> {
     @Query(value = "select * " +
-            "from users " +
+            "from auth_users " +
             "where username = :username " +
             "and is_enable is true", nativeQuery = true)
     Optional<User> findByUsername(String username);
 
 
     @Query(value = "select count(*) > 0 " +
-            "from users u " +
+            "from auth_users u " +
             "where u.username = :username", nativeQuery = true)
     Boolean isExistUsername(String username);
 
     @Query(value = "select count(*) > 0 " +
-            "from users u " +
+            "from auth_users u " +
             "where u.email = :email", nativeQuery = true)
     Boolean isExistEmail(String email);
 
     @Query(value = "select  " +
             " count(*) " +
-            "from users u  " +
+            "from auth_users u  " +
             "where (:username = '' or u.username ilike concat('%', :username, '%')) " +
             "and (:nickname = '' or u.nickname ilike concat('%', :nickname, '%')) " +
             "and (:email = '' or u.email ilike concat('%', :email, '%')) " +
@@ -39,7 +39,7 @@ public interface UserRepository extends JpaRepository<User, String> {
 
     @Transactional
     @Modifying
-    @Query(value = "update users  " +
+    @Query(value = "update auth_users  " +
             "set last_login = now() " +
             "where username = :username", nativeQuery = true)
     void updateLastLogin(String username);

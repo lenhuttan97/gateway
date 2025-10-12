@@ -19,7 +19,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
-@Table(name = "users")
+@Table(name = "auth_users")
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @NamedNativeQuery(
         name = "listAll",
@@ -31,7 +31,7 @@ import java.util.List;
                 "u.is_enable as enable," +
                 "u.created_at as createdAt, " +
                 "u.last_login as lastLogin " +
-                "from users u " +
+                "from auth_users u " +
                 "where (:username = '' or u.username ilike concat('%', :username, '%')) " +
                 "and (:usernameExact = '' or u.username = :usernameExact) " +
                 "and (:nickname = '' or u.nickname ilike concat('%', :nickname, '%')) " +

@@ -1,1 +1,1 @@
-delete from users;
+delete from auth_users;

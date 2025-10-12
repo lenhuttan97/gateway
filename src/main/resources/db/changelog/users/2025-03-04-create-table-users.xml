@@ -7,11 +7,11 @@
     <changeSet id="20250304-1" author="tanle">
         <preConditions>
             <not>
-                <tableExists tableName="users"/>
+                <tableExists tableName="auth_users"/>
             </not>
         </preConditions>
 
-        <createTable tableName="users">
+        <createTable tableName="auth_users">
             <column name="id" type="varchar(255)">
                 <constraints primaryKey="true"/>
             </column>
