@@ -66,4 +66,5 @@ dependencyManagement {
 tasks.named('test') {
 	useJUnitPlatform();
 	jvmArgs "-Xshare:off";
+	jvmArgs '-Duser.timezone=UTC';
 }

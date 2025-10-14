@@ -46,7 +46,6 @@ public class RetrievesUserControllerTest {
                 .jsonPath("$.is_enable").isEqualTo("true")
                 .jsonPath("$.created_at").isEqualTo("2025-03-04T17:00:20.443Z")
                 .jsonPath("$.last_login").isEqualTo(null)
-                .jsonPath("$.setting").isEqualTo(null)
-        ;
+                .jsonPath("$.setting").isEqualTo(null);
     }
 }
