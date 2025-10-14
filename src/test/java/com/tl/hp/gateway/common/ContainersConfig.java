@@ -14,7 +14,10 @@ public class ContainersConfig {
     @ServiceConnection
     PostgreSQLContainer<?> postgresContainer() {
         return new PostgreSQLContainer<>(DockerImageName.parse("postgres:17"))
-                .withEnv("TZ", "UTC")
-                .withEnv("PGTZ", "UTC");
+                .withDatabaseName("test_db")
+                .withUsername("admin")
+                .withPassword("1234")
+                .withExposedPorts(5432)
+                .withEnv("TZ", "UTC");
     }
 }
