@@ -30,8 +30,13 @@ public class CorsConfig implements WebFluxConfigurer {
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/**") // Áp dụng cho mọi endpoint
-                .allowedOriginPatterns("http://localhost:*", "http://192.168.0.2:8080") // Chỉ định rõ Origin của Client
-                .allowedMethods("*") // Cho phép tất cả các phương thức (GET, POST, OPTIONS, v.v.)
+                .allowedOriginPatterns(
+                        "http://localhost:*",       // Bao gồm localhost với mọi port
+                        "http://127.0.0.1:*",       // Bao gồm 127.0.0.1
+                        "http://*:*",       // Bao gồm 127.0.0.1
+                        "http://*.*",               // Bao gồm các miền HTTP
+                        "https://*.*"               // Bao gồm các miền HTTPS
+                )
                 .allowedHeaders("*") // Cho phép tất cả các Headers
                 .allowCredentials(true) // Cho phép Cookie/Authorization Header
                 .maxAge(3600); // Tùy chọn: Cache preflight request trong 1 giờ
