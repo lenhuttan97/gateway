@@ -1,44 +1,52 @@
 package com.tl.hp.gateway.config;
 
-import org.springframework.context.annotation.Configuration;
-import org.springframework.web.reactive.config.CorsRegistry;
-import org.springframework.web.reactive.config.WebFluxConfigurer;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.server.reactive.ServerHttpResponse;
+import org.springframework.stereotype.Component;
+import org.springframework.web.server.ServerWebExchange;
+import org.springframework.web.server.WebFilter;
+import org.springframework.web.server.WebFilterChain;
+import reactor.core.publisher.Mono;
 
-//
-//@Configuration
-//public class CorsConfig {
-//    @Bean
-//    public CorsConfigurationSource corsConfigurationSource() {
-//        CorsConfiguration configuration = new CorsConfiguration();
-//
-//        configuration.setAllowedOriginPatterns(List.of("*"));
-//        configuration.setAllowedMethods(List.of("*"));
-//        configuration.setAllowedHeaders(List.of("*"));
-//        configuration.setAllowCredentials(true);
-//
-//        configuration.setMaxAge(3600L);
-//
-//        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-//        source.registerCorsConfiguration("/**", configuration);
-//
-//        return source;
-//    }
-//}
-@Configuration
-public class CorsConfig implements WebFluxConfigurer {
+
+@Component
+@Order(Ordered.HIGHEST_PRECEDENCE)
+public class CorsConfig implements WebFilter {
 
     @Override
-    public void addCorsMappings(CorsRegistry registry) {
-        registry.addMapping("/**") // Áp dụng cho mọi endpoint
-                .allowedOriginPatterns(
-                        "http://localhost:*",       // Bao gồm localhost với mọi port
-                        "http://127.0.0.1:*",       // Bao gồm 127.0.0.1
-                        "http://*:*",       // Bao gồm 127.0.0.1
-                        "http://*.*",               // Bao gồm các miền HTTP
-                        "https://*.*"               // Bao gồm các miền HTTPS
-                )
-                .allowedHeaders("*") // Cho phép tất cả các Headers
-                .allowCredentials(true) // Cho phép Cookie/Authorization Header
-                .maxAge(3600); // Tùy chọn: Cache preflight request trong 1 giờ
+    public Mono<Void> filter(ServerWebExchange exchange, WebFilterChain chain) {
+        ServerHttpResponse response = exchange.getResponse();
+        HttpHeaders headers = response.getHeaders();
+
+        // --- Mấu chốt: XÓA SẠCH các header CORS đã bị trùng lặp ---
+        headers.remove(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN);
+        // Xóa các header CORS khác nếu cần thiết (ví dụ: ACCESS_CONTROL_ALLOW_METHODS)
+
+        String origin = exchange.getRequest().getHeaders().getFirst(HttpHeaders.ORIGIN);
+
+        if (origin != null) {
+            // 1. Thiết lập Origin động (Giải pháp cho allowedOrigins * + allowCredentials true)
+            headers.add(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, origin);
+
+            // 2. Thiết lập Credentials (BẮT BUỘC)
+            headers.add(HttpHeaders.ACCESS_CONTROL_ALLOW_CREDENTIALS, "true");
+
+            // 3. Thiết lập các header khác (Nếu cần)
+            headers.add(HttpHeaders.ACCESS_CONTROL_ALLOW_METHODS, "GET, POST, PUT, DELETE, OPTIONS");
+            headers.add(HttpHeaders.ACCESS_CONTROL_ALLOW_HEADERS, "Authorization, Content-Type, Accept");
+            headers.add(HttpHeaders.ACCESS_CONTROL_MAX_AGE, "3600");
+        }
+
+        // Xử lý Preflight Request (OPTIONS)
+        if (exchange.getRequest().getMethod() == HttpMethod.OPTIONS) {
+            response.setStatusCode(HttpStatus.OK);
+            return Mono.empty();
+        }
+
+        return chain.filter(exchange);
     }
 }
