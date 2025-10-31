@@ -2,9 +2,9 @@ package com.tl.hp.gateway.config;
 
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.reactive.config.CorsRegistry;
-import org.springframework.web.reactive.config.EnableWebFlux;
 import org.springframework.web.reactive.config.WebFluxConfigurer;
 
+//
 //@Configuration
 //public class CorsConfig {
 //    @Bean
@@ -24,21 +24,13 @@ import org.springframework.web.reactive.config.WebFluxConfigurer;
 //        return source;
 //    }
 //}
-
 @Configuration
-@EnableWebFlux // Đảm bảo cấu hình WebFlux được kích hoạt
 public class CorsConfig implements WebFluxConfigurer {
 
     @Override
     public void addCorsMappings(CorsRegistry registry) {
-        // Đây là cách duy nhất để cấu hình CORS trong WebFlux khi Security bị vô hiệu hóa
         registry.addMapping("/**") // Áp dụng cho mọi endpoint
-                .allowedOriginPatterns(
-                        "http://localhost:*",       // Bao gồm localhost với mọi port
-                        "http://127.0.0.1:*",       // Bao gồm 127.0.0.1
-                        "http://*.*",               // Bao gồm các miền HTTP
-                        "https://*.*"               // Bao gồm các miền HTTPS
-                )
+                .allowedOriginPatterns("http://localhost:*", "http://192.168.0.2:8080") // Chỉ định rõ Origin của Client
                 .allowedMethods("*") // Cho phép tất cả các phương thức (GET, POST, OPTIONS, v.v.)
                 .allowedHeaders("*") // Cho phép tất cả các Headers
                 .allowCredentials(true) // Cho phép Cookie/Authorization Header
