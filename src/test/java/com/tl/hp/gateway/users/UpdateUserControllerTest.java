@@ -37,7 +37,6 @@ public class UpdateUserControllerTest {
         UpdateUserRequest request = UpdateUserRequest.builder()
                 .username("user")
                 .email("user_1@gmail.com")
-                .nickname("user_1")
                 .build();
 
         testClient.put()
@@ -50,8 +49,7 @@ public class UpdateUserControllerTest {
                 .expectStatus()
                 .isOk()
                 .expectBody()
-                .jsonPath("$.email").isEqualTo("user_1@gmail.com")
-                .jsonPath("$.nickname").isEqualTo("user_1");
+                .jsonPath("$.email").isEqualTo("user_1@gmail.com");
     }
 
 
@@ -61,7 +59,6 @@ public class UpdateUserControllerTest {
         UpdateUserRequest request = UpdateUserRequest.builder()
                 .username("user")
                 .email("user_1@gmail.com")
-                .nickname("user_1")
                 .build();
 
         testClient.put()
@@ -74,8 +71,7 @@ public class UpdateUserControllerTest {
                 .expectStatus()
                 .isOk()
                 .expectBody()
-                .jsonPath("$.email").isEqualTo("user_1@gmail.com")
-                .jsonPath("$.nickname").isEqualTo("user_1");
+                .jsonPath("$.email").isEqualTo("user_1@gmail.com");
     }
 
     @Test
@@ -84,7 +80,6 @@ public class UpdateUserControllerTest {
         UpdateUserRequest request = UpdateUserRequest.builder()
                 .username("admin")
                 .email("user_1@gmail.com")
-                .nickname("user_1")
                 .build();
 
         testClient.put()
@@ -104,7 +99,6 @@ public class UpdateUserControllerTest {
         UpdateUserRequest request = UpdateUserRequest.builder()
                 .username("user_1")
                 .email("user_1@gmail.com")
-                .nickname("user_1")
                 .build();
 
         testClient.put()

@@ -73,7 +73,6 @@ public class AuthenticationServiceImpl implements AuthenticationService {
                             .password(passwordEncoder.encode(request.getPassword()))
                             .roles(List.of(UserRole.ROLE_USER))
                             .email(req.getEmail())
-                            .nickname(req.getNickname())
                             .build());
 
                     return new LoginAuthenticationResponse(

@@ -5,8 +5,10 @@ import com.tl.hp.gateway.common.service.CreateService;
 import com.tl.hp.gateway.common.service.DeleteService;
 import com.tl.hp.gateway.common.service.ListService;
 import com.tl.hp.gateway.common.service.UpdateService;
-import com.tl.hp.gateway.features.users.common.UserSetting;
-import com.tl.hp.gateway.features.users.dto.command.*;
+import com.tl.hp.gateway.features.users.dto.command.ChangePasswordUserCommand;
+import com.tl.hp.gateway.features.users.dto.command.CreateUserCommand;
+import com.tl.hp.gateway.features.users.dto.command.ListAllUserCommand;
+import com.tl.hp.gateway.features.users.dto.command.UpdateUserCommand;
 import com.tl.hp.gateway.features.users.dto.entry.CreateUserEntry;
 import com.tl.hp.gateway.features.users.dto.entry.GetPasswordUserEntry;
 import com.tl.hp.gateway.features.users.dto.entry.ListAllUserEntry;
@@ -20,5 +22,4 @@ public interface UserService extends CreateService<CreateUserEntry, CreateUserCo
     Mono<User> retrieves(ListAllUserCommand command);
     Mono<GetPasswordUserEntry> getPassword(String username);
     Mono<Void> changePassword(ChangePasswordUserCommand command);
-    Mono<UserSetting> updateSetting(UpdateSettingUserCommand command);
 }

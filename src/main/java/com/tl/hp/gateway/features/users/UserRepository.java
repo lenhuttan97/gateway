@@ -29,11 +29,9 @@ public interface UserRepository extends JpaRepository<User, String> {
             " count(*) " +
             "from auth_users u  " +
             "where (:username = '' or u.username ilike concat('%', :username, '%')) " +
-            "and (:nickname = '' or u.nickname ilike concat('%', :nickname, '%')) " +
             "and (:email = '' or u.email ilike concat('%', :email, '%')) " +
             "and (:isEnable = '' or cast(u.is_enable as varchar) = :isEnable) " , nativeQuery = true)
     Integer total(String username,
-                  String nickname,
                   String email,
                   String isEnable);
 

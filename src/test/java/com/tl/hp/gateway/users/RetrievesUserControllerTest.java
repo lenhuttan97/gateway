@@ -42,10 +42,8 @@ public class RetrievesUserControllerTest {
                 .jsonPath("$.id").isEqualTo("8d544fa8-2d38-4ffc-ad62-252e92c3c98a")
                 .jsonPath("$.username").isEqualTo("user")
                 .jsonPath("$.email").isEqualTo("user@gmail.com")
-                .jsonPath("$.nickname").isEqualTo("user")
                 .jsonPath("$.is_enable").isEqualTo("true")
                 .jsonPath("$.created_at").isEqualTo("2025-03-04T17:00:20.443Z")
-                .jsonPath("$.last_login").isEqualTo(null)
-                .jsonPath("$.setting").isEqualTo(null);
+                .jsonPath("$.last_login").isEqualTo(null);
     }
 }

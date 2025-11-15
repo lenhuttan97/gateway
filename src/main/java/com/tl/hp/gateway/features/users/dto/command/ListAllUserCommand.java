@@ -10,7 +10,6 @@ import lombok.experimental.FieldDefaults;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class ListAllUserCommand {
     String username;
-    String nickname;
     String email;
     Boolean enable;
     int page;

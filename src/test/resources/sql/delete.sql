@@ -1,1 +1,1 @@
-delete from auth_users;
+TRUNCATE auth_users CASCADE;

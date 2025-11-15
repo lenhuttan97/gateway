@@ -22,5 +22,4 @@ public class CreateUserRequest {
     @Email
     String email;
     List<UserRole> roles;
-    String nickname;
 }

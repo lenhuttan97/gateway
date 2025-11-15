@@ -16,5 +16,4 @@ public class CreateUserCommand {
     String password;
     String email;
     List<UserRole> roles;
-    String nickname;
 }

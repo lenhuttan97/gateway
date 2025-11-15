@@ -30,7 +30,6 @@ public class RegisterAuthenticationControllerTest {
                 .username("user_1")
                 .password("user_1")
                 .email("user_1@gmail.com")
-                .nickname("user_1")
                 .build();
 
         testClient.post()
@@ -55,7 +54,6 @@ public class RegisterAuthenticationControllerTest {
                 .username("user")
                 .password("user_1")
                 .email("user_1@gmail.com")
-                .nickname("user_1")
                 .build();
 
         testClient.post()

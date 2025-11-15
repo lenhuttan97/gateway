@@ -1,10 +1,8 @@
 package com.tl.hp.gateway.features.users;
 
 import com.tl.hp.gateway.common.ListData;
-import com.tl.hp.gateway.features.users.common.UserSetting;
 import com.tl.hp.gateway.features.users.dto.command.ChangePasswordUserCommand;
 import com.tl.hp.gateway.features.users.dto.command.CreateUserCommand;
-import com.tl.hp.gateway.features.users.dto.command.UpdateSettingUserCommand;
 import com.tl.hp.gateway.features.users.dto.entry.CreateUserEntry;
 import com.tl.hp.gateway.features.users.dto.entry.GetPasswordUserEntry;
 import com.tl.hp.gateway.features.users.dto.entry.ListAllUserEntry;
@@ -28,6 +26,4 @@ public interface UserMapper {
     GetPasswordUserResponse map(GetPasswordUserEntry entry);
 
     ChangePasswordUserCommand map(String username, ChangePasswordUserRequest request);
-
-    UpdateSettingUserCommand map(String username, UserSetting request);
 }

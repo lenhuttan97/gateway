@@ -15,7 +15,6 @@ public class ListAllUserResponse {
     String id;
     String username;
     String email;
-    String nickname;
     Boolean enable;
     @JsonProperty("created_at")
     Instant createdAt;

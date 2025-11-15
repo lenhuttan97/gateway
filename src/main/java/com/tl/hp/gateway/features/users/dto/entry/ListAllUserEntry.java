@@ -14,7 +14,6 @@ public class ListAllUserEntry {
     String id;
     String username;
     String email;
-    String nickname;
     Boolean enable;
     Instant createdAt;
     Instant lastLogin;

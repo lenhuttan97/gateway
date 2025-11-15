@@ -11,5 +11,4 @@ import lombok.experimental.FieldDefaults;
 public class CreateUserEntry {
     String username;
     String email;
-    String nickname;
 }

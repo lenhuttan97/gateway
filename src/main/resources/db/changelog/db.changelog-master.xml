@@ -8,4 +8,7 @@
     <include file="users/2025-04-12-add-columns.xml" relativeToChangelogFile="true"/>
     <include file="users/2025-04-13-insert-init-data.xml" relativeToChangelogFile="true"/>
     <include file="users/2025-05-01-add-column.xml" relativeToChangelogFile="true"/>
+    <include file="users/2025-11-15-modify-table.xml" relativeToChangelogFile="true"/>
+    <include file="user_info/2025-11-15-create-table-user-info.xml" relativeToChangelogFile="true"/>
+    <include file="user_file/2025-11-15-create-table-user-file.xml" relativeToChangelogFile="true"/>
 </databaseChangeLog>

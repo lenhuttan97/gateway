@@ -31,6 +31,7 @@ dependencies {
 	implementation 'org.liquibase:liquibase-core'
 	implementation 'org.springdoc:springdoc-openapi-starter-webflux-ui:2.8.6'
 	developmentOnly 'org.springframework.boot:spring-boot-devtools'
+    implementation 'com.fasterxml.jackson.core:jackson-databind'
 
 	implementation 'org.springframework.cloud:spring-cloud-starter-netflix-eureka-client'
 

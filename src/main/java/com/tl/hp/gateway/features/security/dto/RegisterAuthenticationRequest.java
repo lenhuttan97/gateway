@@ -18,5 +18,4 @@ public class    RegisterAuthenticationRequest {
     @NotBlank
     @Email
     String email;
-    String nickname;
 }

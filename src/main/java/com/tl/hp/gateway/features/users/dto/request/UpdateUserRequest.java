@@ -16,5 +16,4 @@ public class UpdateUserRequest {
     @NotBlank
     @Email
     String email;
-    String nickname;
 }

@@ -6,7 +6,6 @@ import java.util.List;
 
 public interface UserDao {
     List<ListAllUserEntry> listAll(String username,
-                                   String nickname,
                                    String email,
                                    String enable,
                                    String usernameExact,

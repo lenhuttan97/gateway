@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet id="20251115-2" author="tanle">
+        <preConditions>
+            <not>
+                <tableExists tableName="auth_user_info"/>
+            </not>
+        </preConditions>
+
+        <createTable tableName="auth_user_info">
+            <column name="id" type="varchar(255)">
+                <constraints primaryKey="true"/>
+            </column>
+            <column name="auth_user_id" type="varchar(255)">
+                <constraints nullable="false"
+                             foreignKeyName="info_fk_user"
+                             referencedTableName="auth_users"
+                             referencedColumnNames="id"/>
+            </column>
+            <column name="first_name" type="varchar(255)">
+                <constraints nullable="true"/>
+            </column>
+            <column name="last_name" type="varchar(255)">
+                <constraints nullable="true"/>
+            </column>
+            <column name="refer_name" type="varchar(255)">
+                <constraints nullable="true"/>
+            </column>
+            <column name="phone" type="varchar(10)">
+                <constraints nullable="true"/>
+            </column>
+            <column name="address" type="varchar(255)">
+                <constraints nullable="true"/>
+            </column>
+            <column name="language" type="varchar(255)">
+                <constraints nullable="true"/>
+            </column>
+            <column name="theme" type="varchar(255)">
+                <constraints nullable="true"/>
+            </column>
+            <column name="created_at" type="timestamp">
+                <constraints nullable="true"/>
+            </column>
+            <column name="updated_at" type="timestamp">
+                <constraints nullable="true"/>
+            </column>
+        </createTable>
+
+        <sql>
+            ALTER TABLE auth_user_info
+            ADD CONSTRAINT phone_number_constraint
+            CHECK (phone ~ '^\d+$');
+        </sql>
+    </changeSet>
+</databaseChangeLog>

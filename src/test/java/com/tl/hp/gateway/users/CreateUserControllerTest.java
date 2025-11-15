@@ -41,7 +41,6 @@ public class CreateUserControllerTest {
                 .username("user_1")
                 .password("user_1")
                 .email("user_1@gmail.com")
-                .nickname("user_1")
                 .roles(List.of(UserRole.ROLE_ADMIN, UserRole.ROLE_USER))
                 .build();
 
@@ -56,8 +55,7 @@ public class CreateUserControllerTest {
                 .isOk()
                 .expectBody()
                 .jsonPath("$.username").isEqualTo("user_1")
-                .jsonPath("$.email").isEqualTo("user_1@gmail.com")
-                .jsonPath("$.nickname").isEqualTo("user_1");
+                .jsonPath("$.email").isEqualTo("user_1@gmail.com");
 
         Assertions.assertEquals(3, userRepository.count());
     }
@@ -70,7 +68,6 @@ public class CreateUserControllerTest {
                 .username("user")
                 .password("user_1")
                 .email("user_1@gmail.com")
-                .nickname("user_1")
                 .build();
 
         testClient.post()
@@ -90,7 +87,6 @@ public class CreateUserControllerTest {
                 .username("user")
                 .password("user_1")
                 .email("user_1@gmail.com")
-                .nickname("user_1")
                 .build();
 
         testClient.post()

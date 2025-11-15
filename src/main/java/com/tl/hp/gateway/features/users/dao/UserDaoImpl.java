@@ -14,10 +14,9 @@ public class UserDaoImpl implements UserDao{
     private EntityManager entityManager;
 
     @Override
-    public List<ListAllUserEntry> listAll(String username, String nickname, String email, String enable, String usernameExact, int page, int size) {
+    public List<ListAllUserEntry> listAll(String username, String email, String enable, String usernameExact, int page, int size) {
         return Collections.checkedList(entityManager.createNamedQuery("listAll")
                         .setParameter("username", username)
-                        .setParameter("nickname", nickname)
                         .setParameter("email", email)
                         .setParameter("isEnable", enable)
                         .setParameter("usernameExact", usernameExact)

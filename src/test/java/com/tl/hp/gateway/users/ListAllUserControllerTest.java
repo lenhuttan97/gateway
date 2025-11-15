@@ -43,7 +43,6 @@ public class ListAllUserControllerTest {
                 .jsonPath("$.data[0].id").isEqualTo("9d544fa8-2d38-4ffc-ad62-252e92c3c98a")
                 .jsonPath("$.data[0].username").isEqualTo("admin")
                 .jsonPath("$.data[0].email").isEqualTo("admin@gmail.com")
-                .jsonPath("$.data[0].nickname").isEqualTo("admin")
                 .jsonPath("$.data[0].enable").isEqualTo("true")
                 .jsonPath("$.data[0].created_at").isEqualTo("2025-03-04T17:00:20.443Z")
                 .jsonPath("$.data[0].last_login").isEqualTo(null);
@@ -57,7 +56,6 @@ public class ListAllUserControllerTest {
                         .path(USER)
                         .path("/all")
                         .queryParam("username", "admin")
-                        .queryParam("nickname", "admin")
                         .queryParam("email", "admin@gmail.com")
                         .queryParam("enable", true)
                         .build())
@@ -69,7 +67,6 @@ public class ListAllUserControllerTest {
                 .jsonPath("$.data[0].id").isEqualTo("9d544fa8-2d38-4ffc-ad62-252e92c3c98a")
                 .jsonPath("$.data[0].username").isEqualTo("admin")
                 .jsonPath("$.data[0].email").isEqualTo("admin@gmail.com")
-                .jsonPath("$.data[0].nickname").isEqualTo("admin")
                 .jsonPath("$.data[0].enable").isEqualTo("true")
                 .jsonPath("$.data[0].created_at").isEqualTo("2025-03-04T17:00:20.443Z")
                 .jsonPath("$.data[0].last_login").isEqualTo(null);
