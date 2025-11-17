@@ -15,6 +15,13 @@ public class ListAllUserEntry {
     String username;
     String email;
     Boolean enable;
+    String firstName;
+    String lastName;
+    String refName;
+    String phone;
+    String address;
+    String language;
+    String theme;
     Instant createdAt;
     Instant lastLogin;
 }

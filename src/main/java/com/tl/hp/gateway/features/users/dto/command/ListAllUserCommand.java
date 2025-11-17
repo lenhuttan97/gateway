@@ -12,6 +12,11 @@ public class ListAllUserCommand {
     String username;
     String email;
     Boolean enable;
+    String firstName;
+    String lastName;
+    String refName;
+    String phone;
+    String address;
     int page;
     int size;
 }

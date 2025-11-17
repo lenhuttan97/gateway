@@ -5,6 +5,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface UserFileRepository extends JpaRepository<UserFile, String> {
@@ -28,4 +29,14 @@ public interface UserFileRepository extends JpaRepository<UserFile, String> {
                              String username,
                              String fileType,
                              String fileContentType);
+
+    @Query(value = """
+            select auf.*
+            from auth_user_files auf
+                     inner join auth_user_info aui on auf.auth_user_info_id = aui.id
+                     inner join auth_users au on aui.auth_user_id = au.id
+            where au.username = :username
+              and auf.is_active is true
+            """, nativeQuery = true)
+    List<UserFile> findActiveBy(String username);
 }

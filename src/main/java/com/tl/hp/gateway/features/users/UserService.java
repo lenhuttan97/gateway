@@ -13,13 +13,14 @@ import com.tl.hp.gateway.features.users.dto.entry.CreateUserEntry;
 import com.tl.hp.gateway.features.users.dto.entry.GetPasswordUserEntry;
 import com.tl.hp.gateway.features.users.dto.entry.ListAllUserEntry;
 import com.tl.hp.gateway.features.users.dto.entry.UpdateUserEntry;
+import com.tl.hp.gateway.features.users.dto.response.RetrieveUserResponse;
 import reactor.core.publisher.Mono;
 
 public interface UserService extends CreateService<CreateUserEntry, CreateUserCommand>,
         UpdateService<UpdateUserEntry, UpdateUserCommand>,
         ListService<ListData<ListAllUserEntry>, ListAllUserCommand>,
         DeleteService<Void, String> {
-    Mono<User> retrieves(ListAllUserCommand command);
+    Mono<RetrieveUserResponse> retrieves(ListAllUserCommand command);
     Mono<GetPasswordUserEntry> getPassword(String username);
     Mono<Void> changePassword(ChangePasswordUserCommand command);
 }

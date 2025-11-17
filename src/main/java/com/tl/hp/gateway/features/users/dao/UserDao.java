@@ -9,6 +9,11 @@ public interface UserDao {
                                    String email,
                                    String enable,
                                    String usernameExact,
+                                   String firstName,
+                                   String lastName,
+                                   String refName,
+                                   String phone,
+                                   String address,
                                    int page,
                                    int size);
 }

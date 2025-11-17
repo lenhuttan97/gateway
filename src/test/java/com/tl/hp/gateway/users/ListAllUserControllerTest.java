@@ -44,6 +44,13 @@ public class ListAllUserControllerTest {
                 .jsonPath("$.data[0].username").isEqualTo("admin")
                 .jsonPath("$.data[0].email").isEqualTo("admin@gmail.com")
                 .jsonPath("$.data[0].enable").isEqualTo("true")
+                .jsonPath("$.data[0].first_name").isEqualTo("admin")
+                .jsonPath("$.data[0].last_name").isEqualTo("admin")
+                .jsonPath("$.data[0].ref_name").isEqualTo("admin")
+                .jsonPath("$.data[0].phone").isEqualTo("987654321")
+                .jsonPath("$.data[0].address").isEqualTo("address")
+                .jsonPath("$.data[0].language").isEqualTo("VI")
+                .jsonPath("$.data[0].theme").isEqualTo("LIGHT")
                 .jsonPath("$.data[0].created_at").isEqualTo("2025-03-04T17:00:20.443Z")
                 .jsonPath("$.data[0].last_login").isEqualTo(null);
     }

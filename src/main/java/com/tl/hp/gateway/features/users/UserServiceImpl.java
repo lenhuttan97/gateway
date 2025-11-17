@@ -4,7 +4,10 @@ import com.tl.hp.gateway.common.ListData;
 import com.tl.hp.gateway.common.exception.detail.AuthenticationException;
 import com.tl.hp.gateway.common.exception.detail.BadRequestException;
 import com.tl.hp.gateway.common.exception.detail.ResourceNotFoundException;
+import com.tl.hp.gateway.common.nextcloud.NextcloudService;
 import com.tl.hp.gateway.config.security.SecurityPasswordEncoder;
+import com.tl.hp.gateway.features.user_files.UserFile;
+import com.tl.hp.gateway.features.user_files.UserFileRepository;
 import com.tl.hp.gateway.features.users.dao.UserDao;
 import com.tl.hp.gateway.features.users.dto.command.ChangePasswordUserCommand;
 import com.tl.hp.gateway.features.users.dto.command.CreateUserCommand;
@@ -14,6 +17,10 @@ import com.tl.hp.gateway.features.users.dto.entry.CreateUserEntry;
 import com.tl.hp.gateway.features.users.dto.entry.GetPasswordUserEntry;
 import com.tl.hp.gateway.features.users.dto.entry.ListAllUserEntry;
 import com.tl.hp.gateway.features.users.dto.entry.UpdateUserEntry;
+import com.tl.hp.gateway.features.users.dto.response.RetrieveUserResponse;
+import com.tl.hp.gateway.features.users.user_info.UserInfo;
+import com.tl.hp.gateway.features.users.user_info.UserInfoRepository;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
@@ -21,6 +28,8 @@ import reactor.core.scheduler.Schedulers;
 
 import java.util.List;
 
+import static com.tl.hp.gateway.features.user_files.common.FileType.AVATAR;
+import static com.tl.hp.gateway.features.user_files.common.FileType.BACKGROUND;
 import static java.util.Objects.isNull;
 
 @Service
@@ -33,6 +42,12 @@ public class UserServiceImpl implements UserService {
     private UserDao userDao;
     @Autowired
     private SecurityPasswordEncoder passwordEncoder;
+    @Autowired
+    private UserInfoRepository userInfoRepository;
+    @Autowired
+    private UserFileRepository userFileRepository;
+    @Autowired
+    private NextcloudService nextcloudService;
 
     @Override
     public Mono<CreateUserEntry> create(CreateUserCommand createUserCommand) {
@@ -53,7 +68,10 @@ public class UserServiceImpl implements UserService {
                             .roles(cmd.getRoles())
                             .email(cmd.getEmail())
                             .build()));
-                });
+                })
+                .doOnSuccess(e -> userRepository.findByUsername(e.getUsername())
+                        .ifPresent(user -> userInfoRepository.save(UserInfo.builder().user(user).build()))
+                );
     }
 
     @Override
@@ -64,11 +82,33 @@ public class UserServiceImpl implements UserService {
                     User user = userRepository.findByUsername(c.getUsername())
                             .orElseThrow(() -> new ResourceNotFoundException("User"));
 
+                    UserInfo userInfo = userInfoRepository.findByUsername(c.getUsername())
+                            .orElseThrow(() -> new ResourceNotFoundException("User Info"));
+
                     user.setEmail(c.getEmail());
+                    userInfo.setFirstName(c.getFirstName());
+                    userInfo.setLastName(c.getLastName());
+                    userInfo.setReferName(c.getRefName());
+                    if (!isNull(c.getPhone()) && !StringUtils.isNumeric(c.getPhone())) {
+                        throw new BadRequestException("Phone must number");
+                    }
+                    userInfo.setPhone(c.getPhone());
+                    userInfo.setAddress(c.getAddress());
+                    userInfo.setLanguage(c.getLanguage());
+                    userInfo.setTheme(c.getTheme());
 
                     user = userRepository.save(user);
+                    userInfo = userInfoRepository.save(userInfo);
+
                     return UpdateUserEntry.builder()
                             .email(user.getEmail())
+                            .lastName(userInfo.getLastName())
+                            .firstName(userInfo.getFirstName())
+                            .phone(userInfo.getPhone())
+                            .address(userInfo.getAddress())
+                            .refName(userInfo.getReferName())
+                            .language(userInfo.getLanguage())
+                            .theme(userInfo.getTheme())
                             .build();
                 });
     }
@@ -89,13 +129,23 @@ public class UserServiceImpl implements UserService {
                             c.getEmail(),
                             isNull(c.getEnable()) ? "" : c.getEnable().toString(),
                             "",
+                            c.getFirstName(),
+                            c.getLastName(),
+                            c.getRefName(),
+                            c.getPhone(),
+                            c.getAddress(),
                             page, size
                     );
 
                     int total = userRepository.total(
                             c.getUsername(),
                             c.getEmail(),
-                            isNull(c.getEnable()) ? "" : c.getEnable().toString()
+                            isNull(c.getEnable()) ? "" : c.getEnable().toString(),
+                            c.getFirstName(),
+                            c.getLastName(),
+                            c.getRefName(),
+                            c.getPhone(),
+                            c.getAddress()
                     );
 
                     return ListData.<ListAllUserEntry>builder()
@@ -106,11 +156,48 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public Mono<User> retrieves(ListAllUserCommand command) {
+    public Mono<RetrieveUserResponse> retrieves(ListAllUserCommand command) {
         return Mono.just(command)
                 .publishOn(Schedulers.boundedElastic())
-                .map(c -> userRepository.findByUsername(c.getUsername())
-                        .orElseThrow(() -> new ResourceNotFoundException("User")));
+                .map(c -> {
+                    RetrieveUserResponse response = new RetrieveUserResponse();
+                    User user = userRepository.findByUsername(c.getUsername())
+                            .orElseThrow(() -> new ResourceNotFoundException("User"));
+
+                    response.setId(user.getId());
+                    response.setUsername(user.getUsername());
+                    response.setEmail(user.getEmail());
+                    response.setIsEnable(user.getIsEnable());
+                    response.setCreatedAt(user.getCreatedAt());
+                    response.setLastLogin(user.getLastLogin());
+
+                    UserInfo userInfo = userInfoRepository.findByUsername(c.getUsername())
+                            .orElseThrow(() -> new ResourceNotFoundException("User Info"));
+
+                    response.setFirstName(userInfo.getFirstName());
+                    response.setLastName(userInfo.getLastName());
+                    response.setRefName(userInfo.getReferName());
+                    response.setPhone(userInfo.getPhone());
+                    response.setAddress(userInfo.getAddress());
+                    response.setLanguage(userInfo.getLanguage());
+                    response.setTheme(userInfo.getTheme());
+
+                    List<UserFile> userFiles = userFileRepository.findActiveBy(c.getUsername());
+
+                    for (UserFile file: userFiles){
+                        String path = String.format("%s/%s", file.getFilePath(), file.getFileName());
+                        String url = nextcloudService.getUrl(path);
+                        if (file.getType().equals(AVATAR)){
+                            response.setAvatarUrl(url);
+                        }
+
+                        if (file.getType().equals(BACKGROUND)){
+                            response.setBackgroundUrl(url);
+                        }
+                    }
+
+                    return response;
+                });
     }
 
     @Override

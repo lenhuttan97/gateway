@@ -20,20 +20,34 @@ import java.util.List;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @NamedNativeQuery(
         name = "listAll",
-        query = "select " +
-                "u.id, " +
-                "u.username, " +
-                "u.email, " +
-                "u.is_enable as enable," +
-                "u.created_at as createdAt, " +
-                "u.last_login as lastLogin " +
-                "from auth_users u " +
-                "where (:username = '' or u.username ilike concat('%', :username, '%')) " +
-                "and (:usernameExact = '' or u.username = :usernameExact) " +
-                "and (:email = '' or u.email ilike concat('%', :email, '%')) " +
-                "and (:isEnable = '' or cast(u.is_enable as varchar) = :isEnable) " +
-                "order by u.username asc " +
-                "offset :page rows fetch next :size rows only",
+        query = """
+                select u.id,
+                       u.username,
+                       u.email,
+                       u.is_enable    as enable,
+                       aui.first_name as firstName,
+                       aui.last_name  as lastName,
+                       aui.refer_name as refName,
+                       aui.phone      as phone,
+                       aui.address    as address,
+                       aui.language,
+                       aui.theme,
+                       u.created_at   as createdAt,
+                       u.last_login   as lastLogin
+                from auth_users u
+                         inner join auth_user_info aui on u.id = aui.auth_user_id
+                where (:username = '' or u.username ilike concat('%', :username, '%'))
+                  and (:usernameExact = '' or u.username = :usernameExact)
+                  and (:email = '' or u.email ilike concat('%', :email, '%'))
+                  and (:isEnable = '' or cast(u.is_enable as varchar) = :isEnable)
+                  and (:firstName = '' or aui.first_name ilike concat('%', :firstName, '%'))
+                  and (:lastName = '' or aui.last_name ilike concat('%', :lastName, '%'))
+                  and (:refName = '' or aui.refer_name ilike concat('%', :refName, '%'))
+                  and (:phone = '' or aui.phone ilike concat('%', :phone, '%'))
+                  and (:address = '' or aui.address ilike concat('%', :address, '%'))
+                order by u.username asc
+                offset :page rows fetch next :size rows only
+                """,
         resultSetMapping = "Mapping.listAll"
 )
 @SqlResultSetMapping(
@@ -45,6 +59,13 @@ import java.util.List;
                         @ColumnResult(name = "username", type = String.class),
                         @ColumnResult(name = "email", type = String.class),
                         @ColumnResult(name = "enable", type = Boolean.class),
+                        @ColumnResult(name = "firstName", type = String.class),
+                        @ColumnResult(name = "lastName", type = String.class),
+                        @ColumnResult(name = "refName", type = String.class),
+                        @ColumnResult(name = "phone", type = String.class),
+                        @ColumnResult(name = "address", type = String.class),
+                        @ColumnResult(name = "language", type = String.class),
+                        @ColumnResult(name = "theme", type = String.class),
                         @ColumnResult(name = "createdAt", type = Instant.class),
                         @ColumnResult(name = "lastLogin", type = Instant.class)
                 }

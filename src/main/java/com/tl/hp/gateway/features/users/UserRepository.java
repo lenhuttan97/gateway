@@ -25,15 +25,27 @@ public interface UserRepository extends JpaRepository<User, String> {
             "where u.email = :email", nativeQuery = true)
     Boolean isExistEmail(String email);
 
-    @Query(value = "select  " +
-            " count(*) " +
-            "from auth_users u  " +
-            "where (:username = '' or u.username ilike concat('%', :username, '%')) " +
-            "and (:email = '' or u.email ilike concat('%', :email, '%')) " +
-            "and (:isEnable = '' or cast(u.is_enable as varchar) = :isEnable) " , nativeQuery = true)
+    @Query(value = """
+            select count(*)
+            from auth_users u
+                     inner join auth_user_info aui on u.id = aui.auth_user_id
+            where (:username = '' or u.username ilike concat('%', :username, '%'))
+              and (:email = '' or u.email ilike concat('%', :email, '%'))
+              and (:isEnable = '' or cast(u.is_enable as varchar) = :isEnable)
+              and (:firstName = '' or aui.first_name ilike concat('%', :firstName, '%'))
+              and (:lastName = '' or aui.last_name ilike concat('%', :lastName, '%'))
+              and (:refName = '' or aui.refer_name ilike concat('%', :refName, '%'))
+              and (:phone = '' or aui.phone ilike concat('%', :phone, '%'))
+              and (:address = '' or aui.address ilike concat('%', :address, '%'))
+            """, nativeQuery = true)
     Integer total(String username,
                   String email,
-                  String isEnable);
+                  String isEnable,
+                  String firstName,
+                  String lastName,
+                  String refName,
+                  String phone,
+                  String address);
 
     @Transactional
     @Modifying

@@ -5,6 +5,7 @@ import com.tl.hp.gateway.common.WithMockAuthAdminRole;
 import com.tl.hp.gateway.common.enums.UserRole;
 import com.tl.hp.gateway.features.users.UserRepository;
 import com.tl.hp.gateway.features.users.dto.request.CreateUserRequest;
+import com.tl.hp.gateway.features.users.user_info.UserInfoRepository;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
@@ -33,6 +34,8 @@ public class CreateUserControllerTest {
     private WebTestClient testClient;
     @Autowired
     private UserRepository userRepository;
+    @Autowired
+    private UserInfoRepository userInfoRepository;
 
     @Test
     @WithMockAuthAdminRole
@@ -58,6 +61,7 @@ public class CreateUserControllerTest {
                 .jsonPath("$.email").isEqualTo("user_1@gmail.com");
 
         Assertions.assertEquals(3, userRepository.count());
+        Assertions.assertEquals(3, userInfoRepository.count());
     }
 
 

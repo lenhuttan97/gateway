@@ -2,17 +2,23 @@ package com.tl.hp.gateway.users;
 
 import com.tl.hp.gateway.common.ContainersConfig;
 import com.tl.hp.gateway.common.WithMockAuthUserRole;
+import com.tl.hp.gateway.common.nextcloud.NextcloudService;
 import com.tl.hp.gateway.features.users.UserRepository;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.reactive.server.WebTestClient;
 
 import static com.tl.hp.gateway.common.ConstantURL.USER;
+import static org.mockito.Mockito.when;
 
 @ActiveProfiles(value = "test")
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -26,6 +32,22 @@ public class RetrievesUserControllerTest {
     private WebTestClient testClient;
     @Autowired
     private UserRepository userRepository;
+    @Autowired
+    private NextcloudService nextcloudService;
+
+    @TestConfiguration
+    static class MockNextcloudConfig {
+        @Bean
+        public NextcloudService nextcloudService() {
+            return Mockito.mock(NextcloudService.class);
+        }
+    }
+
+    @BeforeAll
+    void setup(){
+        when(nextcloudService.getUrl("Users/test_1.jpg"))
+                .thenReturn("http://test_1.jpg");
+    }
 
     @Test
     @WithMockAuthUserRole
@@ -44,6 +66,15 @@ public class RetrievesUserControllerTest {
                 .jsonPath("$.email").isEqualTo("user@gmail.com")
                 .jsonPath("$.is_enable").isEqualTo("true")
                 .jsonPath("$.created_at").isEqualTo("2025-03-04T17:00:20.443Z")
-                .jsonPath("$.last_login").isEqualTo(null);
+                .jsonPath("$.last_login").isEqualTo(null)
+                .jsonPath("$.first_name").isEqualTo("user")
+                .jsonPath("$.last_name").isEqualTo("user")
+                .jsonPath("$.ref_name").isEqualTo("user")
+                .jsonPath("$.phone").isEqualTo("123456789")
+                .jsonPath("$.address").isEqualTo("address")
+                .jsonPath("$.language").isEqualTo("VI")
+                .jsonPath("$.theme").isEqualTo("LIGHT")
+                .jsonPath("$.avatar_url").isEqualTo("http://test_1.jpg")
+                .jsonPath("$.background_url").isEqualTo("http://test_1.jpg");
     }
 }

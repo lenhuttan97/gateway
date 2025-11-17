@@ -3,6 +3,8 @@ package com.tl.hp.gateway.users;
 import com.tl.hp.gateway.common.ContainersConfig;
 import com.tl.hp.gateway.common.WithMockAuthAdminRole;
 import com.tl.hp.gateway.common.WithMockAuthUserRole;
+import com.tl.hp.gateway.common.enums.UserLanguage;
+import com.tl.hp.gateway.common.enums.UserTheme;
 import com.tl.hp.gateway.features.users.UserRepository;
 import com.tl.hp.gateway.features.users.dto.request.UpdateUserRequest;
 import org.junit.jupiter.api.Test;
@@ -35,21 +37,35 @@ public class UpdateUserControllerTest {
     @WithMockAuthAdminRole
     void whenUpdateSuccess_1(){
         UpdateUserRequest request = UpdateUserRequest.builder()
-                .username("user")
                 .email("user_1@gmail.com")
+                .firstName("FIRST_NAME")
+                .lastName("LAST_NAME")
+                .refName("REF_NAME")
+                .phone("0123456789")
+                .address("ADDRESS")
+                .language(UserLanguage.EN)
+                .theme(UserTheme.DARK)
                 .build();
 
         testClient.put()
                 .uri(uriBuilder -> uriBuilder
                         .path(USER)
-                        .build())
+                        .path("/{username}")
+                        .build("user"))
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(BodyInserters.fromValue(request))
                 .exchange()
                 .expectStatus()
                 .isOk()
                 .expectBody()
-                .jsonPath("$.email").isEqualTo("user_1@gmail.com");
+                .jsonPath("$.email").isEqualTo("user_1@gmail.com")
+                .jsonPath("$.first_name").isEqualTo("FIRST_NAME")
+                .jsonPath("$.last_name").isEqualTo("LAST_NAME")
+                .jsonPath("$.ref_name").isEqualTo("REF_NAME")
+                .jsonPath("$.phone").isEqualTo("0123456789")
+                .jsonPath("$.address").isEqualTo("ADDRESS")
+                .jsonPath("$.language").isEqualTo("EN")
+                .jsonPath("$.theme").isEqualTo("DARK");
     }
 
 
@@ -57,35 +73,56 @@ public class UpdateUserControllerTest {
     @WithMockAuthUserRole
     void whenUpdateSuccess_2(){
         UpdateUserRequest request = UpdateUserRequest.builder()
-                .username("user")
                 .email("user_1@gmail.com")
+                .firstName("FIRST_NAME")
+                .lastName("LAST_NAME")
+                .refName("REF_NAME")
+                .phone("0123456789")
+                .address("ADDRESS")
+                .language(UserLanguage.EN)
+                .theme(UserTheme.DARK)
                 .build();
 
         testClient.put()
                 .uri(uriBuilder -> uriBuilder
                         .path(USER)
-                        .build())
+                        .path("/{username}")
+                        .build("user"))
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(BodyInserters.fromValue(request))
                 .exchange()
                 .expectStatus()
                 .isOk()
                 .expectBody()
-                .jsonPath("$.email").isEqualTo("user_1@gmail.com");
+                .jsonPath("$.email").isEqualTo("user_1@gmail.com")
+                .jsonPath("$.first_name").isEqualTo("FIRST_NAME")
+                .jsonPath("$.last_name").isEqualTo("LAST_NAME")
+                .jsonPath("$.ref_name").isEqualTo("REF_NAME")
+                .jsonPath("$.phone").isEqualTo("0123456789")
+                .jsonPath("$.address").isEqualTo("ADDRESS")
+                .jsonPath("$.language").isEqualTo("EN")
+                .jsonPath("$.theme").isEqualTo("DARK");
     }
 
     @Test
     @WithMockAuthUserRole
     void whenUnauthorized(){
         UpdateUserRequest request = UpdateUserRequest.builder()
-                .username("admin")
                 .email("user_1@gmail.com")
+                .firstName("FIRST_NAME")
+                .lastName("LAST_NAME")
+                .refName("REF_NAME")
+                .phone("0123456789")
+                .address("ADDRESS")
+                .language(UserLanguage.EN)
+                .theme(UserTheme.DARK)
                 .build();
 
         testClient.put()
                 .uri(uriBuilder -> uriBuilder
                         .path(USER)
-                        .build())
+                        .path("/{username}")
+                        .build("admin"))
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(BodyInserters.fromValue(request))
                 .exchange()
@@ -97,18 +134,52 @@ public class UpdateUserControllerTest {
     @WithMockAuthAdminRole
     void whenNotFound(){
         UpdateUserRequest request = UpdateUserRequest.builder()
-                .username("user_1")
                 .email("user_1@gmail.com")
+                .firstName("FIRST_NAME")
+                .lastName("LAST_NAME")
+                .refName("REF_NAME")
+                .phone("0123456789")
+                .address("ADDRESS")
+                .language(UserLanguage.EN)
+                .theme(UserTheme.DARK)
                 .build();
 
         testClient.put()
                 .uri(uriBuilder -> uriBuilder
                         .path(USER)
-                        .build())
+                        .path("/{username}")
+                        .build("user_nonexist"))
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(BodyInserters.fromValue(request))
                 .exchange()
                 .expectStatus()
                 .isNotFound();
+    }
+
+
+    @Test
+    @WithMockAuthAdminRole
+    void whenBabRequest(){
+        UpdateUserRequest request = UpdateUserRequest.builder()
+                .email("user_1@gmail.com")
+                .firstName("FIRST_NAME")
+                .lastName("LAST_NAME")
+                .refName("REF_NAME")
+                .phone("BAB_REQUEST")
+                .address("ADDRESS")
+                .language(UserLanguage.EN)
+                .theme(UserTheme.DARK)
+                .build();
+
+        testClient.put()
+                .uri(uriBuilder -> uriBuilder
+                        .path(USER)
+                        .path("/{username}")
+                        .build("user"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(BodyInserters.fromValue(request))
+                .exchange()
+                .expectStatus()
+                .isBadRequest();
     }
 }

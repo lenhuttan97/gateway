@@ -8,13 +8,13 @@ import com.tl.hp.gateway.features.users.dto.command.CreateUserCommand;
 import com.tl.hp.gateway.features.users.dto.command.ListAllUserCommand;
 import com.tl.hp.gateway.features.users.dto.command.UpdateUserCommand;
 import com.tl.hp.gateway.features.users.dto.entry.CreateUserEntry;
-import com.tl.hp.gateway.features.users.dto.entry.UpdateUserEntry;
 import com.tl.hp.gateway.features.users.dto.request.ChangePasswordUserRequest;
 import com.tl.hp.gateway.features.users.dto.request.CreateUserRequest;
 import com.tl.hp.gateway.features.users.dto.request.UpdateUserRequest;
 import com.tl.hp.gateway.features.users.dto.response.GetPasswordUserResponse;
 import com.tl.hp.gateway.features.users.dto.response.ListAllUserResponse;
 import com.tl.hp.gateway.features.users.dto.response.RetrieveUserResponse;
+import com.tl.hp.gateway.features.users.dto.response.UpdateUserResponse;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -37,7 +37,7 @@ public class UserController {
 
     @PreAuthorize("hasRole('ROLE_ADMIN')")
     @PostMapping(produces = "application/json", consumes = "application/json")
-    public Mono<CreateUserEntry> register(@RequestBody CreateUserRequest request) {
+    public Mono<CreateUserEntry> createUser(@RequestBody CreateUserRequest request) {
         CreateUserCommand command = CreateUserCommand.builder()
                 .username(request.getUsername())
                 .password(request.getPassword())
@@ -48,18 +48,16 @@ public class UserController {
     }
 
 
-    @PutMapping(produces = "application/json", consumes = "application/json")
-    public Mono<UpdateUserEntry> update(Authentication authentication,
-                                        @RequestBody UpdateUserRequest request) {
+    @PutMapping(value = "/{username}", produces = "application/json", consumes = "application/json")
+    public Mono<UpdateUserResponse> update(Authentication authentication,
+                                           @PathVariable("username") String username,
+                                           @RequestBody UpdateUserRequest request) {
         if (!authentication.getAuthorities().contains(new SimpleGrantedAuthority(UserRole.ROLE_ADMIN.name()))
-                && !authentication.getName().equals(request.getUsername())) {
+                && !authentication.getName().equals(username)) {
             throw new AuthenticationException("Username");
         }
-        UpdateUserCommand command = UpdateUserCommand.builder()
-                .username(request.getUsername())
-                .email(request.getEmail())
-                .build();
-        return service.update(command);
+        UpdateUserCommand command = mapper.map(username, request);
+        return service.update(command).map(mapper::map);
     }
 
     @PreAuthorize("hasRole('ROLE_ADMIN')")
@@ -67,12 +65,22 @@ public class UserController {
     Mono<ListData<ListAllUserResponse>> listAllUser(@RequestParam(value = "username", defaultValue = "") String username,
                                                     @RequestParam(value = "email", defaultValue = "") String email,
                                                     @RequestParam(value = "enable", required = false) Boolean enable,
+                                                    @RequestParam(value = "first_name", defaultValue = "") String firstName,
+                                                    @RequestParam(value = "last_name", defaultValue = "") String lastName,
+                                                    @RequestParam(value = "ref_name", defaultValue = "") String refName,
+                                                    @RequestParam(value = "phone", defaultValue = "") String phone,
+                                                    @RequestParam(value = "address", defaultValue = "") String address,
                                                     @RequestParam(value = "page", defaultValue = "0") int page,
                                                     @RequestParam(value = "size", defaultValue = "20") int size) {
         ListAllUserCommand command = ListAllUserCommand.builder()
                 .username(username)
                 .email(email)
                 .enable(enable)
+                .firstName(firstName)
+                .lastName(lastName)
+                .refName(refName)
+                .phone(phone)
+                .address(address)
                 .page(page)
                 .size(size)
                 .build();
@@ -93,7 +101,7 @@ public class UserController {
                 .username(username)
                 .build();
 
-        return service.retrieves(command).map(mapper::mapRetrieve);
+        return service.retrieves(command);
     }
 
     @DeleteMapping(value = "/{username}")
