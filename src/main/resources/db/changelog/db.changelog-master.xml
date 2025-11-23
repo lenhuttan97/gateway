@@ -11,4 +11,5 @@
     <include file="users/2025-11-15-modify-table.xml" relativeToChangelogFile="true"/>
     <include file="user_info/2025-11-15-create-table-user-info.xml" relativeToChangelogFile="true"/>
     <include file="user_file/2025-11-15-create-table-user-file.xml" relativeToChangelogFile="true"/>
+    <include file="user_file/2025-11-23-add-column.xml" relativeToChangelogFile="true"/>
 </databaseChangeLog>

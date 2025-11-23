@@ -185,8 +185,7 @@ public class UserServiceImpl implements UserService {
                     List<UserFile> userFiles = userFileRepository.findActiveBy(c.getUsername());
 
                     for (UserFile file: userFiles){
-                        String path = String.format("%s/%s", file.getFilePath(), file.getFileName());
-                        String url = nextcloudService.getUrl(path);
+                        String url = nextcloudService.getFileUrl(file.getFilePath(), file.getFileName(), file.getShareToken());
                         if (file.getType().equals(AVATAR)){
                             response.setAvatarUrl(url);
                         }

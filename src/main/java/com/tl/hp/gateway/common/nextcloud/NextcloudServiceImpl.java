@@ -18,21 +18,23 @@ import static java.util.Objects.isNull;
 @Service
 @Slf4j
 public class NextcloudServiceImpl implements NextcloudService {
+    private final String API_SHARE_ENDPOINT = "/ocs/v1.php/apps/files_sharing/api/v1/shares";
+    private final String API_UPLOAD_ENDPOINT = "/remote.php/dav/files";
     @Autowired
     private NextcloudProperties nextcloudProperties;
 
     @Override
-    public String getUrl(String path) {
+    public String createShareLink(String path, String fileName) {
         log.info("get link file...");
-        final String API_ENDPOINT = "/ocs/v1.php/apps/files_sharing/api/v1/shares";
+        String pathFile = String.format("%s/%s", path, fileName);
 
         MultiValueMap<String, String> formData = new LinkedMultiValueMap<>();
-        formData.add("path", path);
+        formData.add("path", pathFile);
         formData.add("shareType", "3");
         formData.add("permissions", "1");
 
         return nextcloudProperties.getWebClient().post()
-                .uri(API_ENDPOINT)
+                .uri(API_SHARE_ENDPOINT)
                 .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                 .body(BodyInserters.fromFormData(formData))
                 .retrieve()
@@ -55,7 +57,8 @@ public class NextcloudServiceImpl implements NextcloudService {
     @Override
     public Mono<Void> upload(String path, String fileName, FilePart file) {
         log.info("running Upload file...");
-        String fullUri = String.format("/remote.php/dav/files/%s/%s/%s",
+        String fullUri = String.format("%s/%s/%s/%s",
+                API_UPLOAD_ENDPOINT,
                 nextcloudProperties.getUsername(),
                 path,
                 fileName);
@@ -86,7 +89,6 @@ public class NextcloudServiceImpl implements NextcloudService {
     @Override
     public String upload(String path, String fileName, String contentType) {
         log.info("running Upload file...");
-        final String API_ENDPOINT = "/ocs/v1.php/apps/files_sharing/api/v1/shares";
 
         MultiValueMap<String, String> formData = new LinkedMultiValueMap<>();
         formData.add("path",path + "/" +fileName);
@@ -94,7 +96,7 @@ public class NextcloudServiceImpl implements NextcloudService {
         formData.add("permissions", "15");
         log.info("get link upload file...");
         return nextcloudProperties.getWebClient().post()
-                .uri(API_ENDPOINT)
+                .uri(API_SHARE_ENDPOINT)
                 .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                 .body(BodyInserters.fromFormData(formData))
                 .retrieve()
@@ -118,7 +120,7 @@ public class NextcloudServiceImpl implements NextcloudService {
     @Override
     public Void delete(String path, String fileName) {
         log.info("running Upload file...");
-        final String API_ENDPOINT = String.format("/remote.php/dav/files/%s", nextcloudProperties.getUsername());
+        final String API_ENDPOINT = String.format("%s/%s", API_UPLOAD_ENDPOINT, nextcloudProperties.getUsername());
         String fullUri = String.format("%s/%s/%s", API_ENDPOINT, path, fileName);
         return nextcloudProperties.getWebClient().delete()
                 .uri(fullUri)
@@ -132,6 +134,37 @@ public class NextcloudServiceImpl implements NextcloudService {
                 .toBodilessEntity()
                 .then()
                 .toFuture().join();
+    }
+
+    @Override
+    public String getFileUrl(String path, String fileName, String shareToken) {
+        if (isNull(shareToken)){
+            return this.createShareLink(path, fileName);
+        }
+
+        return nextcloudProperties.getWebClient().get()
+                .uri(String.format("%s/%s", API_SHARE_ENDPOINT, shareToken))
+                .retrieve()
+                .bodyToMono(NextcloudOcsResponse.class)
+                .map(response -> {
+                    if (response != null
+                            && response.ocs.meta().statuscode() == 100
+                            && response.ocs.data().url() != null) {
+                        return response.ocs.data().url() + "/download";
+                    }
+
+                    if (response != null
+                            && response.ocs.meta().statuscode() == 404
+                            && response.ocs.data().url() != null) {
+                        return this.createShareLink(path, fileName);
+                    }
+
+                    log.info("Nextcloud Service getUrl ERROR: {}", String.format("GET SHARE LINK ERROR: %s",
+                            isNull(response) ? "RESPONSE IS NULL" : response.ocs.meta().message()));
+                    return null;
+                })
+                .toFuture()
+                .join();
     }
 
     @Data

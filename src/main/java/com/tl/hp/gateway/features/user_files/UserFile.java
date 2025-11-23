@@ -44,6 +44,9 @@ public class UserFile {
     @Column(name = "file_type")
     FileContentType fileType;
 
+    @Column(name = "share_token")
+    String shareToken;
+
     @CreationTimestamp
     @Column(name = "created_at")
     Instant createdAt;

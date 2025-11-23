@@ -99,8 +99,7 @@ public class UserFileServiceImpl implements UserFileService {
 
                     List<ListAllUserFileEntry> entries = userFilePage.getContent().stream()
                             .map(userFile -> {
-                                String path = String.format("%s/%s", userFile.filePath, userFile.fileName);
-                                String url = nextcloudService.getUrl(path);
+                                String url = nextcloudService.getFileUrl(path, userFile.fileName, userFile.getShareToken());
                                 return ListAllUserFileEntry.builder()
                                         .id(userFile.id)
                                         .type(userFile.type)
