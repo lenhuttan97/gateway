@@ -3,6 +3,7 @@ package com.tl.hp.gateway.user_file;
 import com.tl.hp.gateway.common.ContainersConfig;
 import com.tl.hp.gateway.common.WithMockAuthUserRole;
 import com.tl.hp.gateway.common.nextcloud.NextcloudService;
+import com.tl.hp.gateway.common.nextcloud.entry.NextCloudData;
 import com.tl.hp.gateway.features.user_files.UserFileRepository;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -45,11 +46,17 @@ public class ListUserControllerTest {
 
     @BeforeAll
     void setup(){
-        when(nextcloudService.getUrl("Users/test.jpg"))
-                .thenReturn("http://test.jpg");
+        when(nextcloudService.getFileUrl("Users", "test.jpg", null))
+                .thenReturn(NextCloudData.builder()
+                        .url("http://test.jpg")
+                        .token("123456789")
+                        .build());
 
-        when(nextcloudService.getUrl("Users/test_1.jpg"))
-                .thenReturn("http://test_1.jpg");
+        when(nextcloudService.getFileUrl("Users", "test_1.jpg", null))
+                .thenReturn(NextCloudData.builder()
+                        .url("http://test_1.jpg")
+                        .token("123456789")
+                        .build());
     }
 
     @Test
@@ -71,7 +78,7 @@ public class ListUserControllerTest {
                 .jsonPath("$.data[0].type").isEqualTo("AVATAR")
                 .jsonPath("$.data[0].file_type").isEqualTo("IMAGE")
                 .jsonPath("$.data[0].filename").isEqualTo("test_1.jpg")
-                .jsonPath("$.data[0].url").isEqualTo("http://test_1.jpg");
+                .jsonPath("$.data[0].url").isEqualTo("http://test_1.jpg/download");
     }
 
     @Test
@@ -91,6 +98,6 @@ public class ListUserControllerTest {
                 .jsonPath("$.data[0].type").isEqualTo("AVATAR")
                 .jsonPath("$.data[0].file_type").isEqualTo("IMAGE")
                 .jsonPath("$.data[0].filename").isEqualTo("test_1.jpg")
-                .jsonPath("$.data[0].url").isEqualTo("http://test_1.jpg");
+                .jsonPath("$.data[0].url").isEqualTo("http://test_1.jpg/download");
     }
 }

@@ -1,5 +1,6 @@
 package com.tl.hp.gateway.common.nextcloud;
 
+import com.tl.hp.gateway.common.nextcloud.entry.NextCloudData;
 import com.tl.hp.gateway.common.nextcloud.entry.NextCloudOcs;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
@@ -24,7 +25,7 @@ public class NextcloudServiceImpl implements NextcloudService {
     private NextcloudProperties nextcloudProperties;
 
     @Override
-    public String createShareLink(String path, String fileName) {
+    public NextCloudData createShareLink(String path, String fileName) {
         log.info("get link file...");
         String pathFile = String.format("%s/%s", path, fileName);
 
@@ -43,7 +44,7 @@ public class NextcloudServiceImpl implements NextcloudService {
                     if (response != null
                             && response.ocs.meta().statuscode() == 100
                             && response.ocs.data().url() != null) {
-                        return response.ocs.data().url() + "/download";
+                        return response.ocs.data();
                     }
 
                     log.info("Nextcloud Service getUrl ERROR: {}", String.format("CREATE PUBLIC SHARE LINK ERROR: %s",
@@ -137,7 +138,7 @@ public class NextcloudServiceImpl implements NextcloudService {
     }
 
     @Override
-    public String getFileUrl(String path, String fileName, String shareToken) {
+    public NextCloudData getFileUrl(String path, String fileName, String shareToken) {
         if (isNull(shareToken)){
             return this.createShareLink(path, fileName);
         }
@@ -150,7 +151,7 @@ public class NextcloudServiceImpl implements NextcloudService {
                     if (response != null
                             && response.ocs.meta().statuscode() == 100
                             && response.ocs.data().url() != null) {
-                        return response.ocs.data().url() + "/download";
+                        return response.ocs.data();
                     }
 
                     if (response != null

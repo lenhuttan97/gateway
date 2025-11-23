@@ -5,6 +5,7 @@ import com.tl.hp.gateway.common.exception.detail.AuthenticationException;
 import com.tl.hp.gateway.common.exception.detail.BadRequestException;
 import com.tl.hp.gateway.common.exception.detail.ResourceNotFoundException;
 import com.tl.hp.gateway.common.nextcloud.NextcloudService;
+import com.tl.hp.gateway.common.nextcloud.entry.NextCloudData;
 import com.tl.hp.gateway.config.security.SecurityPasswordEncoder;
 import com.tl.hp.gateway.features.user_files.UserFile;
 import com.tl.hp.gateway.features.user_files.UserFileRepository;
@@ -183,15 +184,19 @@ public class UserServiceImpl implements UserService {
                     response.setTheme(userInfo.getTheme());
 
                     List<UserFile> userFiles = userFileRepository.findActiveBy(c.getUsername());
-
                     for (UserFile file: userFiles){
-                        String url = nextcloudService.getFileUrl(file.getFilePath(), file.getFileName(), file.getShareToken());
+                        NextCloudData cloudData = nextcloudService.getFileUrl(file.getFilePath(), file.getFileName(), file.getShareToken());
                         if (file.getType().equals(AVATAR)){
-                            response.setAvatarUrl(url);
+                            response.setAvatarUrl(String.format("%s/download", cloudData.url()));
                         }
 
                         if (file.getType().equals(BACKGROUND)){
-                            response.setBackgroundUrl(url);
+                            response.setBackgroundUrl(String.format("%s/download", cloudData.url()));
+                        }
+
+                        if (!cloudData.token().equals(file.getShareToken())){
+                            file.setShareToken(cloudData.token());
+                            userFileRepository.save(file);
                         }
                     }
 

@@ -3,6 +3,7 @@ package com.tl.hp.gateway.features.user_files;
 import com.tl.hp.gateway.common.ListData;
 import com.tl.hp.gateway.common.exception.detail.ResourceNotFoundException;
 import com.tl.hp.gateway.common.nextcloud.NextcloudService;
+import com.tl.hp.gateway.common.nextcloud.entry.NextCloudData;
 import com.tl.hp.gateway.features.user_files.dto.commad.DeleteUserFileCommand;
 import com.tl.hp.gateway.features.user_files.dto.commad.ListAllUserFileCommand;
 import com.tl.hp.gateway.features.user_files.dto.commad.UploadUserFileCommand;
@@ -19,6 +20,7 @@ import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static java.util.Objects.isNull;
@@ -97,21 +99,30 @@ public class UserFileServiceImpl implements UserFileService {
                         return result;
                     }
 
+                    List<UserFile> userFileUpdateToken = new ArrayList<>();
                     List<ListAllUserFileEntry> entries = userFilePage.getContent().stream()
                             .map(userFile -> {
-                                String url = nextcloudService.getFileUrl(path, userFile.fileName, userFile.getShareToken());
+                                NextCloudData cloudData = nextcloudService.getFileUrl(path, userFile.fileName, userFile.getShareToken());
+                                if (!cloudData.token().equals(userFile.shareToken)){
+                                    userFile.setShareToken(cloudData.token());
+                                    userFileUpdateToken.add(userFile);
+                                }
+
                                 return ListAllUserFileEntry.builder()
                                         .id(userFile.id)
                                         .type(userFile.type)
                                         .fileType(userFile.fileType)
                                         .filename(userFile.fileName)
-                                        .url(url)
+                                        .url(String.format("%s/download", cloudData.url()))
                                         .build();
                             })
                             .toList();
 
                     result.setData(entries);
                     result.setTotal((int) userFilePage.getTotalElements());
+                    if (!userFileUpdateToken.isEmpty()){
+                        userFileRepository.saveAll(userFileUpdateToken);
+                    }
                     return result;
                 });
     }

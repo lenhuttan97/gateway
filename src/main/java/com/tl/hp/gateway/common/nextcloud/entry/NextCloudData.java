@@ -1,5 +1,8 @@
 package com.tl.hp.gateway.common.nextcloud.entry;
 
+import lombok.Builder;
+
+@Builder
 public record NextCloudData (
       String id,
       Integer share_type,

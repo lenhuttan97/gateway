@@ -3,6 +3,7 @@ package com.tl.hp.gateway.users;
 import com.tl.hp.gateway.common.ContainersConfig;
 import com.tl.hp.gateway.common.WithMockAuthUserRole;
 import com.tl.hp.gateway.common.nextcloud.NextcloudService;
+import com.tl.hp.gateway.common.nextcloud.entry.NextCloudData;
 import com.tl.hp.gateway.features.users.UserRepository;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -45,8 +46,11 @@ public class RetrievesUserControllerTest {
 
     @BeforeAll
     void setup(){
-        when(nextcloudService.getUrl("Users/test_1.jpg"))
-                .thenReturn("http://test_1.jpg");
+        when(nextcloudService.getFileUrl("Users", "test_1.jpg", null))
+                .thenReturn(NextCloudData.builder()
+                        .url("http://test_1.jpg")
+                        .token("123456789")
+                        .build());
     }
 
     @Test
@@ -74,7 +78,7 @@ public class RetrievesUserControllerTest {
                 .jsonPath("$.address").isEqualTo("address")
                 .jsonPath("$.language").isEqualTo("VI")
                 .jsonPath("$.theme").isEqualTo("LIGHT")
-                .jsonPath("$.avatar_url").isEqualTo("http://test_1.jpg")
-                .jsonPath("$.background_url").isEqualTo("http://test_1.jpg");
+                .jsonPath("$.avatar_url").isEqualTo("http://test_1.jpg/download")
+                .jsonPath("$.background_url").isEqualTo("http://test_1.jpg/download");
     }
 }
