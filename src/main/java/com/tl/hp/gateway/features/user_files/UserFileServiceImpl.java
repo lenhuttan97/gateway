@@ -102,7 +102,10 @@ public class UserFileServiceImpl implements UserFileService {
                     List<UserFile> userFileUpdateToken = new ArrayList<>();
                     List<ListAllUserFileEntry> entries = userFilePage.getContent().stream()
                             .map(userFile -> {
-                                NextCloudData cloudData = nextcloudService.getFileUrl(path, userFile.fileName, userFile.getShareToken());
+                                log.info(userFile.filePath);
+                                        log.info(userFile.fileName);
+                                                log.info(userFile.getShareToken());
+                                NextCloudData cloudData = nextcloudService.getFileUrl(userFile.filePath, userFile.fileName, userFile.getShareToken());
                                 if (!cloudData.token().equals(userFile.shareToken)){
                                     userFile.setShareToken(cloudData.token());
                                     userFileUpdateToken.add(userFile);
