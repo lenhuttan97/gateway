@@ -56,18 +56,18 @@ public class ListUserControllerTest {
                 .thenReturn(NextCloudData.builder()
                         .url("http://test_1.jpg")
                         .token("123456789")
-                        .id("1")
+                        .id("2")
                         .build());
 
 
-        when(nextcloudService.getFileUrl("Users", "test_1.jpg", "123456789"))
+        when(nextcloudService.getFileUrl("Users", "test_1.jpg", "2"))
                 .thenReturn(NextCloudData.builder()
                         .url("http://test_1.jpg")
                         .token("123456789")
-                        .id("1")
+                        .id("2")
                         .build());
 
-        when(nextcloudService.getFileUrl("Users", "test.jpg", "123456789"))
+        when(nextcloudService.getFileUrl("Users", "test.jpg", "1"))
                 .thenReturn(NextCloudData.builder()
                         .url("http://test.jpg")
                         .token("123456789")
