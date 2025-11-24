@@ -95,27 +95,25 @@ public class UserFileServiceImpl implements UserFileService {
                             isNull(c.getFileContentType()) ? null : c.getFileContentType().name()
                     );
 
-                    if(!userFilePage.hasContent()){
+                    if (!userFilePage.hasContent()) {
                         return result;
                     }
 
                     List<UserFile> userFileUpdateToken = new ArrayList<>();
                     List<ListAllUserFileEntry> entries = userFilePage.getContent().stream()
                             .map(userFile -> {
-                                log.info(userFile.filePath);
-                                        log.info(userFile.fileName);
-                                                log.info(userFile.getShareToken());
-                                NextCloudData cloudData = nextcloudService.getFileUrl(userFile.filePath, userFile.fileName, userFile.getShareToken());
-                                if (!cloudData.token().equals(userFile.shareToken)){
+                                NextCloudData cloudData = nextcloudService.getFileUrl(userFile.getFilePath(), userFile.getFileName(), userFile.getShareId());
+                                if (!cloudData.id().equals(userFile.getShareId())) {
                                     userFile.setShareToken(cloudData.token());
+                                    userFile.setShareId(cloudData.id());
                                     userFileUpdateToken.add(userFile);
                                 }
 
                                 return ListAllUserFileEntry.builder()
-                                        .id(userFile.id)
-                                        .type(userFile.type)
-                                        .fileType(userFile.fileType)
-                                        .filename(userFile.fileName)
+                                        .id(userFile.getId())
+                                        .type(userFile.getType())
+                                        .fileType(userFile.getFileType())
+                                        .filename(userFile.getFileName())
                                         .url(String.format("%s/download", cloudData.url()))
                                         .build();
                             })
@@ -123,7 +121,7 @@ public class UserFileServiceImpl implements UserFileService {
 
                     result.setData(entries);
                     result.setTotal((int) userFilePage.getTotalElements());
-                    if (!userFileUpdateToken.isEmpty()){
+                    if (!userFileUpdateToken.isEmpty()) {
                         userFileRepository.saveAll(userFileUpdateToken);
                     }
                     return result;

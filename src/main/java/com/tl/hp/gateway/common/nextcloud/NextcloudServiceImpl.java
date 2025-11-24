@@ -95,7 +95,7 @@ public class NextcloudServiceImpl implements NextcloudService {
         log.info("running Upload file...");
 
         MultiValueMap<String, String> formData = new LinkedMultiValueMap<>();
-        formData.add("path",path + "/" +fileName);
+        formData.add("path", path + "/" + fileName);
         formData.add("shareType", "3");
         formData.add("permissions", "15");
         log.info("get link upload file...");
@@ -141,37 +141,43 @@ public class NextcloudServiceImpl implements NextcloudService {
     }
 
     @Override
-    public NextCloudData getFileUrl(String path, String fileName, String shareToken) {
-        if (isNull(shareToken)){
+    public NextCloudData getFileUrl(String path, String fileName, String shareId) {
+        if (isNull(shareId)) {
             return this.createShareLink(path, fileName);
         }
 
-        return nextcloudProperties.getWebClient().get()
-                .uri(String.format("%s?token=%s", API_SHARE_ENDPOINT_v2, shareToken))
-                .retrieve()
-                .bodyToMono(NextcloudOcsResponse_listData.class)
-                .map(response -> {
-                    log.info("response: {}", response);
+        try{
+            return nextcloudProperties.getWebClient().get()
+                    .uri(uriBuilder -> uriBuilder
+                            .path(API_SHARE_ENDPOINT_v2)
+                            .path("/{id}")
+                            .build(shareId))
+                    .retrieve()
+                    .bodyToMono(NextcloudOcsResponse_listData.class)
+                    .doOnError(throwable -> {
+                        throw new RuntimeException("Error fetching share link", throwable);
+                    })
+                    .map(response -> {
+                        if (response != null
+                                && response.ocs.meta().statuscode() == 200
+                                && !response.ocs.data().isEmpty()
+                                && response.ocs.data().get(0).url() != null) {
+                            return response.ocs.data().get(0);
+                        }
 
-                    if (response != null
-                            && response.ocs.meta().statuscode() == 200
-                            && !response.ocs.data().isEmpty()
-                            && response.ocs.data().get(0).url() != null) {
-                        return response.ocs.data().get(0);
-                    }
-
-                    if (response != null
-                            && response.ocs.meta().statuscode() != 200
-                            && response.ocs.data().isEmpty()) {
-                        return this.createShareLink(path, fileName);
-                    }
-
-                    log.info("Nextcloud Service getUrl ERROR: {}", String.format("GET SHARE LINK ERROR: %s",
-                            isNull(response) ? "RESPONSE IS NULL" : response.ocs.meta().message()));
-                    return null;
-                })
-                .toFuture()
-                .join();
+                        if (response != null
+                                && response.ocs.meta().statuscode() != 200
+                                && response.ocs.data().isEmpty()) {
+                            return this.createShareLink(path, fileName);
+                        }
+                        return null;
+                    })
+                    .toFuture()
+                    .join();
+        } catch (Exception e){
+            log.error("Nextcloud Service getUrl EXCEPTION: {}", e.getMessage());
+            return this.createShareLink(path, fileName);
+        }
     }
 
     @Data

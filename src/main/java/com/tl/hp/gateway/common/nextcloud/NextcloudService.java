@@ -9,5 +9,5 @@ public interface NextcloudService {
     Mono<Void> upload(String path, String fileName, FilePart file);
     String upload(String path, String fileName, String contentType);
     Void delete(String path, String fileName);
-    NextCloudData getFileUrl(String path, String fileName, String shareToken);
+    NextCloudData getFileUrl(String path, String fileName, String shareId);
 }

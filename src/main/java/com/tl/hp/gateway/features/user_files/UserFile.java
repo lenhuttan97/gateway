@@ -4,10 +4,8 @@ import com.tl.hp.gateway.features.user_files.common.FileContentType;
 import com.tl.hp.gateway.features.user_files.common.FileType;
 import com.tl.hp.gateway.features.users.user_info.UserInfo;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
+import lombok.experimental.FieldDefaults;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.Instant;
@@ -18,6 +16,7 @@ import java.time.Instant;
 @NoArgsConstructor
 @Entity
 @Table(name = "auth_user_files")
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class UserFile {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -46,6 +45,9 @@ public class UserFile {
 
     @Column(name = "share_token")
     String shareToken;
+
+    @Column(name = "share_id")
+    String shareId;
 
     @CreationTimestamp
     @Column(name = "created_at")

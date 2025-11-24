@@ -185,7 +185,7 @@ public class UserServiceImpl implements UserService {
 
                     List<UserFile> userFiles = userFileRepository.findActiveBy(c.getUsername());
                     for (UserFile file: userFiles){
-                        NextCloudData cloudData = nextcloudService.getFileUrl(file.getFilePath(), file.getFileName(), file.getShareToken());
+                        NextCloudData cloudData = nextcloudService.getFileUrl(file.getFilePath(), file.getFileName(), file.getShareId());
                         if (file.getType().equals(AVATAR)){
                             response.setAvatarUrl(String.format("%s/download", cloudData.url()));
                         }
@@ -194,8 +194,9 @@ public class UserServiceImpl implements UserService {
                             response.setBackgroundUrl(String.format("%s/download", cloudData.url()));
                         }
 
-                        if (!cloudData.token().equals(file.getShareToken())){
+                        if (!cloudData.id().equals(file.getShareId())){
                             file.setShareToken(cloudData.token());
+                            file.setShareId(cloudData.id());
                             userFileRepository.save(file);
                         }
                     }
