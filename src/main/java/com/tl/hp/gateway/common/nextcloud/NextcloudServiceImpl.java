@@ -2,6 +2,7 @@ package com.tl.hp.gateway.common.nextcloud;
 
 import com.tl.hp.gateway.common.nextcloud.entry.NextCloudData;
 import com.tl.hp.gateway.common.nextcloud.entry.NextCloudOcs;
+import com.tl.hp.gateway.common.nextcloud.entry.NextCloudOcs_listData;
 import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,13 +21,14 @@ import static java.util.Objects.isNull;
 @Slf4j
 public class NextcloudServiceImpl implements NextcloudService {
     private final String API_SHARE_ENDPOINT = "/ocs/v1.php/apps/files_sharing/api/v1/shares";
+    private final String API_SHARE_ENDPOINT_v2 = "/ocs/v2.php/apps/files_sharing/api/v1/shares";
     private final String API_UPLOAD_ENDPOINT = "/remote.php/dav/files";
     @Autowired
     private NextcloudProperties nextcloudProperties;
 
     @Override
     public NextCloudData createShareLink(String path, String fileName) {
-        log.info("get link file...");
+        log.info("create share link file...");
         String pathFile = String.format("%s/%s", path, fileName);
 
         MultiValueMap<String, String> formData = new LinkedMultiValueMap<>();
@@ -41,6 +43,7 @@ public class NextcloudServiceImpl implements NextcloudService {
                 .retrieve()
                 .bodyToMono(NextcloudOcsResponse.class)
                 .map(response -> {
+                    log.info("response: {}", response);
                     if (response != null
                             && response.ocs.meta().statuscode() == 100
                             && response.ocs.data().url() != null) {
@@ -144,19 +147,22 @@ public class NextcloudServiceImpl implements NextcloudService {
         }
 
         return nextcloudProperties.getWebClient().get()
-                .uri(String.format("%s/%s", API_SHARE_ENDPOINT, shareToken))
+                .uri(String.format("%s?token=%s", API_SHARE_ENDPOINT_v2, shareToken))
                 .retrieve()
-                .bodyToMono(NextcloudOcsResponse.class)
+                .bodyToMono(NextcloudOcsResponse_listData.class)
                 .map(response -> {
+                    log.info("response: {}", response);
+
                     if (response != null
-                            && response.ocs.meta().statuscode() == 100
-                            && response.ocs.data().url() != null) {
-                        return response.ocs.data();
+                            && response.ocs.meta().statuscode() == 200
+                            && !response.ocs.data().isEmpty()
+                            && response.ocs.data().get(0).url() != null) {
+                        return response.ocs.data().get(0);
                     }
 
                     if (response != null
-                            && response.ocs.meta().statuscode() == 404
-                            && response.ocs.data().url() != null) {
+                            && response.ocs.meta().statuscode() != 200
+                            && response.ocs.data().isEmpty()) {
                         return this.createShareLink(path, fileName);
                     }
 
@@ -171,5 +177,10 @@ public class NextcloudServiceImpl implements NextcloudService {
     @Data
     private static class NextcloudOcsResponse {
         public NextCloudOcs ocs;
+    }
+
+    @Data
+    private static class NextcloudOcsResponse_listData {
+        public NextCloudOcs_listData ocs;
     }
 }
