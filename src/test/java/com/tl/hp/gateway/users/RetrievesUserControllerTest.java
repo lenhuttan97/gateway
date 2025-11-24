@@ -50,6 +50,8 @@ public class RetrievesUserControllerTest {
                 .thenReturn(NextCloudData.builder()
                         .url("http://test_1.jpg")
                         .token("123456789")
+                        .id("1")
+
                         .build());
     }
 
