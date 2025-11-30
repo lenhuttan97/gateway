@@ -57,7 +57,7 @@ public interface UserFileRepository extends JpaRepository<UserFile, String> {
 
     @Query(value = "select count(auf.*) " +
             "from auth_user_files auf " +
-            "         inner join auth_user_info aui on auth_user_info_id " +
+            "         inner join auth_user_info aui on auf.auth_user_info_id = aui.id " +
             "         inner join auth_users au on aui.auth_user_id = au.id " +
             "where au.username = :username", nativeQuery = true)
     int countBy(String username);
