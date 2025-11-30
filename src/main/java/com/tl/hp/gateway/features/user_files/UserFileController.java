@@ -7,9 +7,9 @@ import com.tl.hp.gateway.features.user_files.dto.commad.DeleteUserFileCommand;
 import com.tl.hp.gateway.features.user_files.dto.commad.ListAllUserFileCommand;
 import com.tl.hp.gateway.features.user_files.dto.commad.UpdateActiveFileUserCommand;
 import com.tl.hp.gateway.features.user_files.dto.commad.UploadUserFileCommand;
-import com.tl.hp.gateway.features.user_files.dto.request.UploadUserFileRequest;
 import com.tl.hp.gateway.features.user_files.dto.response.ListAllUserFileResponse;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -31,9 +31,10 @@ public class UserFileController {
     @PostMapping(value = "/files", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
     Mono<Void> upload(Authentication authentication,
-                      @RequestPart @Valid UploadUserFileRequest request,
-                      @RequestPart FilePart file) {
-        UploadUserFileCommand command = mapper.map(authentication.getName(), request, file);
+                      @RequestPart("file_type") @Valid FileType type,
+                      @RequestPart("file_content_type") @Valid FileContentType fileType,
+                      @RequestPart("file") @NotNull FilePart file) {
+        UploadUserFileCommand command = mapper.map(authentication.getName(), type, fileType, false, file);
         return service.upload(command).then();
     }
 
