@@ -21,6 +21,7 @@ import com.tl.hp.gateway.features.users.dto.entry.UpdateUserEntry;
 import com.tl.hp.gateway.features.users.dto.response.RetrieveUserResponse;
 import com.tl.hp.gateway.features.users.user_info.UserInfo;
 import com.tl.hp.gateway.features.users.user_info.UserInfoRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -33,6 +34,7 @@ import static com.tl.hp.gateway.features.user_files.common.FileType.AVATAR;
 import static com.tl.hp.gateway.features.user_files.common.FileType.BACKGROUND;
 import static java.util.Objects.isNull;
 
+@Slf4j
 @Service
 public class UserServiceImpl implements UserService {
     @Autowired
@@ -185,20 +187,26 @@ public class UserServiceImpl implements UserService {
 
                     List<UserFile> userFiles = userFileRepository.findActiveBy(c.getUsername());
                     for (UserFile file: userFiles){
-                        NextCloudData cloudData = nextcloudService.getFileUrl(file.getFilePath(), file.getFileName(), file.getShareId());
-                        if (file.getType().equals(AVATAR)){
-                            response.setAvatarUrl(String.format("%s/download", cloudData.url()));
+                        try{
+                            NextCloudData cloudData = nextcloudService.getFileUrl(file.getFilePath(), file.getFileName(), file.getShareId());
+                            if (file.getType().equals(AVATAR)){
+                                response.setAvatarUrl(String.format("%s/download", cloudData.url()));
+                            }
+
+                            if (file.getType().equals(BACKGROUND)){
+                                response.setBackgroundUrl(String.format("%s/download", cloudData.url()));
+                            }
+
+                            if (!cloudData.id().equals(file.getShareId())){
+                                file.setShareToken(cloudData.token());
+                                file.setShareId(cloudData.id());
+                                userFileRepository.save(file);
+                            }
+                        } catch (Exception ex){
+                            log.info("Cannot get file url for user {} file {}", c.getUsername(), file.getId());
+                            log.info("error: {}", ex.getMessage());
                         }
 
-                        if (file.getType().equals(BACKGROUND)){
-                            response.setBackgroundUrl(String.format("%s/download", cloudData.url()));
-                        }
-
-                        if (!cloudData.id().equals(file.getShareId())){
-                            file.setShareToken(cloudData.token());
-                            file.setShareId(cloudData.id());
-                            userFileRepository.save(file);
-                        }
                     }
 
                     return response;

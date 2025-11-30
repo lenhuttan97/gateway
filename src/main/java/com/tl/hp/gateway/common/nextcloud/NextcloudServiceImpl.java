@@ -41,13 +41,13 @@ public class NextcloudServiceImpl implements NextcloudService {
                 .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                 .body(BodyInserters.fromFormData(formData))
                 .retrieve()
-                .bodyToMono(NextcloudOcsResponse_listData.class)
+                .bodyToMono(NextcloudOcsResponse.class)
                 .map(response -> {
                     log.info("response: {}", response);
                     if (response != null
                             && response.ocs.meta().statuscode() == 100
-                            && response.ocs.data().get(0).url() != null) {
-                        return response.ocs.data().get(0);
+                            && response.ocs.data().url() != null) {
+                        return response.ocs.data();
                     }
 
                     log.info("Nextcloud Service getUrl ERROR: {}", String.format("CREATE PUBLIC SHARE LINK ERROR: %s",
