@@ -2,6 +2,7 @@ package com.tl.hp.gateway.user_file;
 
 import com.tl.hp.gateway.common.ContainersConfig;
 import com.tl.hp.gateway.common.WithMockAuthUserRole;
+import com.tl.hp.gateway.common.nextcloud.NextcloudService;
 import com.tl.hp.gateway.features.user_files.UserFileRepository;
 import com.tl.hp.gateway.features.user_files.common.FileContentType;
 import com.tl.hp.gateway.features.user_files.common.FileType;
@@ -9,8 +10,11 @@ import com.tl.hp.gateway.features.user_files.dto.request.UploadUserFileRequest;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.io.buffer.DataBuffer;
 import org.springframework.core.io.buffer.DefaultDataBufferFactory;
@@ -43,6 +47,15 @@ public class UploadUserControllerTest {
     private WebTestClient testClient;
     @Autowired
     private UserFileRepository userFileRepository;
+    @Autowired
+    private NextcloudService nextcloudService;
+    @TestConfiguration
+    static class MockNextcloudConfig {
+        @Bean
+        public NextcloudService nextcloudService() {
+            return Mockito.mock(NextcloudService.class);
+        }
+    }
 
     @Test
     @WithMockAuthUserRole

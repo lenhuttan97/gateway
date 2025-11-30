@@ -41,13 +41,13 @@ public class NextcloudServiceImpl implements NextcloudService {
                 .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                 .body(BodyInserters.fromFormData(formData))
                 .retrieve()
-                .bodyToMono(NextcloudOcsResponse.class)
+                .bodyToMono(NextcloudOcsResponse_listData.class)
                 .map(response -> {
                     log.info("response: {}", response);
                     if (response != null
                             && response.ocs.meta().statuscode() == 100
-                            && response.ocs.data().url() != null) {
-                        return response.ocs.data();
+                            && response.ocs.data().get(0).url() != null) {
+                        return response.ocs.data().get(0);
                     }
 
                     log.info("Nextcloud Service getUrl ERROR: {}", String.format("CREATE PUBLIC SHARE LINK ERROR: %s",
@@ -59,7 +59,7 @@ public class NextcloudServiceImpl implements NextcloudService {
     }
 
     @Override
-    public Mono<Void> upload(String path, String fileName, FilePart file) {
+    public void upload(String path, String fileName, FilePart file) {
         log.info("running Upload file...");
         String fullUri = String.format("%s/%s/%s/%s",
                 API_UPLOAD_ENDPOINT,
@@ -74,7 +74,7 @@ public class NextcloudServiceImpl implements NextcloudService {
             contentType = MediaType.APPLICATION_OCTET_STREAM;
         }
 
-        return nextcloudProperties.getWebClient()
+        nextcloudProperties.getWebClient()
                 .put()
                 .uri(fullUri)
                 .contentType(contentType)
@@ -87,7 +87,9 @@ public class NextcloudServiceImpl implements NextcloudService {
                                 )))
                 )
                 .toBodilessEntity()
-                .then();
+                .then()
+                .toFuture()
+                .join();
     }
 
     @Override

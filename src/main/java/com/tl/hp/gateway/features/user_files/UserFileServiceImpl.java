@@ -47,10 +47,12 @@ public class UserFileServiceImpl implements UserFileService {
                     UserInfo userInfo = userInfoRepository.findByUsername(c.getUsername())
                             .orElseThrow(() -> new ResourceNotFoundException("User Info"));
 
-                    String fileName = String.format("%s-%s-%s",
+                    String fileNameInput = c.getFile().filename().replaceAll("\\s", "-");
+                    String fileName = String.format("%s-%s-%s-%s",
                             c.getType().name(),
                             c.getUsername(),
-                            c.getFile().filename());
+                            fileNameInput,
+                            userFileRepository.countBy(c.getUsername()) + 1);
 
                     UserFile userFile = UserFile.builder()
                             .userInfo(userInfo)
