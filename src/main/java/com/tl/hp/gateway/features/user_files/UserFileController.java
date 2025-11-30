@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Mono;
 
 import static com.tl.hp.gateway.common.ConstantURL.USER;
+import static java.util.Objects.isNull;
 
 @RestController
 @RequestMapping(value = USER)
@@ -28,12 +29,24 @@ public class UserFileController {
     @Autowired
     private UserFileMapper mapper;
 
-    @PostMapping(value = "/files", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PostMapping(value = "/files", consumes = "multipart/form-data")
     @ResponseStatus(HttpStatus.CREATED)
     Mono<Void> upload(Authentication authentication,
-                      @RequestPart("file_type") @Valid FileType type,
-                      @RequestPart("file_content_type") @Valid FileContentType fileType,
+                      @RequestPart("file_type") @Valid String typeString,
+                      @RequestPart("file_content_type") @Valid String fileTypeString,
                       @RequestPart("file") @NotNull FilePart file) {
+
+        FileType type = FileType.valueOf(typeString);
+        if (isNull(type)){
+            throw new IllegalArgumentException("Invalid file type");
+        }
+
+        FileContentType fileType = FileContentType.valueOf(fileTypeString);
+        if (isNull(fileType)){
+            throw new IllegalArgumentException("Invalid file content type");
+        }
+
+
         UploadUserFileCommand command = mapper.map(authentication.getName(), type, fileType, false, file);
         return service.upload(command).then();
     }
