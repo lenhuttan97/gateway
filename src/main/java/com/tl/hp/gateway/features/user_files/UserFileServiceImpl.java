@@ -51,8 +51,8 @@ public class UserFileServiceImpl implements UserFileService {
                     String fileName = String.format("%s-%s-%s-%s",
                             c.getType().name(),
                             c.getUsername(),
-                            fileNameInput,
-                            userFileRepository.countBy(c.getUsername()) + 1);
+                            userFileRepository.countBy(c.getUsername()) + 1,
+                            fileNameInput);
 
                     UserFile userFile = UserFile.builder()
                             .userInfo(userInfo)
