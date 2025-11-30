@@ -67,8 +67,8 @@ public class UploadUserControllerTest {
 
         // Multipart builder
         MultipartBodyBuilder builder = new MultipartBodyBuilder();
-        builder.part("file_type", FileType.AVATAR);
-        builder.part("file_content_type", FileContentType.IMAGE);
+        builder.part("file_type", FileType.AVATAR.name());
+        builder.part("file_content_type", FileContentType.IMAGE.name());
         builder.part("file", filePart)
                 .header(HttpHeaders.CONTENT_DISPOSITION,
                         "form-data; name=\"file\"; filename=\"avatar.png\"")
