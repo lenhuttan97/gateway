@@ -5,6 +5,7 @@ import com.tl.hp.gateway.features.user_files.common.FileContentType;
 import com.tl.hp.gateway.features.user_files.common.FileType;
 import com.tl.hp.gateway.features.user_files.dto.commad.DeleteUserFileCommand;
 import com.tl.hp.gateway.features.user_files.dto.commad.ListAllUserFileCommand;
+import com.tl.hp.gateway.features.user_files.dto.commad.UpdateActiveFileUserCommand;
 import com.tl.hp.gateway.features.user_files.dto.commad.UploadUserFileCommand;
 import com.tl.hp.gateway.features.user_files.dto.request.UploadUserFileRequest;
 import com.tl.hp.gateway.features.user_files.dto.response.ListAllUserFileResponse;
@@ -59,5 +60,13 @@ public class UserFileController {
                 .build();
 
         return service.listAll(command).map(mapper::map);
+    }
+
+    @PutMapping(value = "/files/{id}/active")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    Mono<Void> updateActiveFileUser(Authentication authentication,
+                                    @PathVariable("id") String id) {
+        UpdateActiveFileUserCommand command = new UpdateActiveFileUserCommand(authentication.getName(), id);
+        return service.updateActiveFileUser(command).then();
     }
 }

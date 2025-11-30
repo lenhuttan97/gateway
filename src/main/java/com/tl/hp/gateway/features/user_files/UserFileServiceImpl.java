@@ -6,6 +6,7 @@ import com.tl.hp.gateway.common.nextcloud.NextcloudService;
 import com.tl.hp.gateway.common.nextcloud.entry.NextCloudData;
 import com.tl.hp.gateway.features.user_files.dto.commad.DeleteUserFileCommand;
 import com.tl.hp.gateway.features.user_files.dto.commad.ListAllUserFileCommand;
+import com.tl.hp.gateway.features.user_files.dto.commad.UpdateActiveFileUserCommand;
 import com.tl.hp.gateway.features.user_files.dto.commad.UploadUserFileCommand;
 import com.tl.hp.gateway.features.user_files.dto.entry.ListAllUserFileEntry;
 import com.tl.hp.gateway.features.users.user_info.UserInfo;
@@ -126,5 +127,19 @@ public class UserFileServiceImpl implements UserFileService {
                     }
                     return result;
                 });
+    }
+
+    @Override
+    public Mono<Void> updateActiveFileUser(UpdateActiveFileUserCommand command) {
+        return Mono.just(command)
+                .publishOn(Schedulers.boundedElastic())
+                .doOnNext(c -> {
+                    UserFile userFile = userFileRepository.findBy(c.getUsername(), c.getId())
+                            .orElseThrow(() -> new ResourceNotFoundException("User File"));
+
+                    userFileRepository.updateActiveBy(c.getUsername(), userFile.getType().name(), "", false);
+                    userFileRepository.updateActiveBy(c.getUsername(), userFile.getType().name(), c.getId(), true);
+                })
+                .then();
     }
 }
