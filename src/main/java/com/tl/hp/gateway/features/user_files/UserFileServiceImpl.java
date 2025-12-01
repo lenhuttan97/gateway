@@ -118,6 +118,7 @@ public class UserFileServiceImpl implements UserFileService {
                                         .fileType(userFile.getFileType())
                                         .filename(userFile.getFileName())
                                         .url(String.format("%s/download", cloudData.url()))
+                                        .isActive(userFile.getIsActive())
                                         .build();
                             })
                             .toList();

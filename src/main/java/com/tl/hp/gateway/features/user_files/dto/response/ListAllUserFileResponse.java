@@ -13,4 +13,6 @@ public class ListAllUserFileResponse {
     FileContentType fileType;
     String filename;
     String url;
+    @JsonProperty("is_active")
+    Boolean isActive;
 }

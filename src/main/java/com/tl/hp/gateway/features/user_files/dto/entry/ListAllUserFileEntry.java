@@ -18,4 +18,5 @@ public class ListAllUserFileEntry {
     FileContentType fileType;
     String filename;
     String url;
+    Boolean isActive;
 }
