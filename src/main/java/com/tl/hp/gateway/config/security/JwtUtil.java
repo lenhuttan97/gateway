@@ -1,9 +1,12 @@
 package com.tl.hp.gateway.config.security;
 
+import com.tl.hp.gateway.common.exception.detail.AuthenticationException;
+import com.tl.hp.gateway.common.exception.detail.ForbiddenException;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import jakarta.annotation.PostConstruct;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -12,6 +15,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
+@Slf4j
 @Component
 public class JwtUtil {
 
@@ -28,7 +32,7 @@ public class JwtUtil {
         this.key = Keys.hmacShaKeyFor(secret.getBytes());
     }
 
-    public Claims getAllClaimsFromToken(String token) {
+    public Claims getAllClaimsFromToken(String token) throws AuthenticationException, ForbiddenException {
         return Jwts.parserBuilder().setSigningKey(key).build().parseClaimsJws(token).getBody();
     }
 
@@ -36,13 +40,18 @@ public class JwtUtil {
         return getAllClaimsFromToken(token).getSubject();
     }
 
-    public Date getExpirationDateFromToken(String token) {
+    public Date getExpirationDateFromToken(String token) throws ForbiddenException {
         return getAllClaimsFromToken(token).getExpiration();
     }
 
     private Boolean isTokenExpired(String token) {
-        final Date expiration = getExpirationDateFromToken(token);
-        return expiration.before(new Date());
+        try{
+            final Date expiration = getExpirationDateFromToken(token);
+            return expiration.before(new Date());
+        } catch (ForbiddenException exception){
+            log.info("Token is invalid or expired: {}", exception.getMessage());
+            return false;
+        }
     }
 
     public String generateToken(CustomUserDetails user) {
