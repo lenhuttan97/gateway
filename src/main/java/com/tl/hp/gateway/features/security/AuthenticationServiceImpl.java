@@ -1,8 +1,10 @@
 package com.tl.hp.gateway.features.security;
 
+import com.tl.hp.gateway.common.enums.EventType;
 import com.tl.hp.gateway.common.enums.UserRole;
 import com.tl.hp.gateway.common.exception.detail.AuthenticationException;
 import com.tl.hp.gateway.common.exception.detail.BadRequestException;
+import com.tl.hp.gateway.communication.pusher.UserEventSender;
 import com.tl.hp.gateway.config.security.CustomUserDetails;
 import com.tl.hp.gateway.config.security.JwtUtil;
 import com.tl.hp.gateway.config.security.SecurityPasswordEncoder;
@@ -27,6 +29,8 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     private SecurityPasswordEncoder passwordEncoder;
     @Autowired
     private JwtUtil jwtUtil;
+    @Autowired
+    private UserEventSender userEventSender;
 
     @Override
     public Mono<LoginAuthenticationResponse> login(LoginAuthenticationRequest request) {
@@ -41,7 +45,6 @@ public class AuthenticationServiceImpl implements AuthenticationService {
                     }
 
                     userRepository.updateLastLogin(req.getUsername());
-
                     return new LoginAuthenticationResponse(
                             jwtUtil.generateToken(CustomUserDetails.builder()
                                     .username(user.getUsername())
@@ -85,6 +88,8 @@ public class AuthenticationServiceImpl implements AuthenticationService {
                             user.getUsername(),
                             user.getEmail()
                     );
-                });
+                })
+                .doOnSuccess(entry -> userRepository.findByUsername(request.getUsername())
+                        .ifPresent(user -> userEventSender.sendUserEvent(EventType.CREATE, user.getId())));
     }
 }
