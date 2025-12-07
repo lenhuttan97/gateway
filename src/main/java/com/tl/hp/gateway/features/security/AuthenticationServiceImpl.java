@@ -55,7 +55,8 @@ public class AuthenticationServiceImpl implements AuthenticationService {
                             user.getUsername(),
                             user.getEmail()
                     );
-                });
+                }).doOnSuccess(entry -> userRepository.findByUsername(request.getUsername())
+                        .ifPresent(user -> userEventSender.sendUserEvent(EventType.CREATE, user.getId())));
     }
 
     @Override

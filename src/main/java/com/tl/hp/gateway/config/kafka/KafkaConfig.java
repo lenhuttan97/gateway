@@ -43,6 +43,9 @@ public class KafkaConfig {
     @Value("${spring.kafka.consumer.enable-auto-commit:false}")
     private Boolean enableAutoCommit;
 
+    @Value("${spring.kafka.consumer.max_block_ms:0}")
+    private Boolean maxBlock;
+
     @Bean
     public ProducerFactory<String, Object> producerFactory() {
         Map<String, Object> configProps = new HashMap<>();
@@ -54,7 +57,7 @@ public class KafkaConfig {
         configProps.put(ProducerConfig.RETRY_BACKOFF_MS_CONFIG, 100);
         configProps.put(ProducerConfig.COMPRESSION_TYPE_CONFIG, compressionType);
         configProps.put(ProducerConfig.LINGER_MS_CONFIG, lingerMs);
-        configProps.put(ProducerConfig.MAX_BLOCK_MS_CONFIG, 5000);
+        configProps.put(ProducerConfig.MAX_BLOCK_MS_CONFIG, maxBlock);
         configProps.put(ProducerConfig.METADATA_MAX_AGE_CONFIG, 600000L);
 
         return new DefaultKafkaProducerFactory<>(configProps);
