@@ -37,7 +37,7 @@ public class UserEventSender {
                 .build();
 
 
-        kafkaProducerService.sendMessage("new-topic", message.getUserId(), message);
+        kafkaProducerService.sendMessage("user-events", message.getUserId(), message);
         log.info("User Event Sent: {} , user id: {}", event, userId);
     }
 }
