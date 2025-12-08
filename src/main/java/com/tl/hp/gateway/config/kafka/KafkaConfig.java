@@ -44,7 +44,7 @@ public class KafkaConfig {
     private Boolean enableAutoCommit;
 
     @Value("${spring.kafka.consumer.max_block_ms:0}")
-    private Boolean maxBlock;
+    private Integer maxBlock;
 
     @Bean
     public ProducerFactory<String, Object> producerFactory() {
