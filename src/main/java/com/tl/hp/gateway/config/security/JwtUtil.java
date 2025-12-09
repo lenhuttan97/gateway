@@ -41,17 +41,22 @@ public class JwtUtil {
         return getAllClaimsFromToken(token).getSubject();
     }
 
-    public Date getExpirationDateFromToken(String token) throws ForbiddenException {
+    public Date getExpirationDateFromToken(String token) throws ForbiddenException, ExpiredJwtException {
         return getAllClaimsFromToken(token).getExpiration();
     }
 
     private Boolean isTokenExpired(String token) {
-        try{
+        try {
             final Date expiration = getExpirationDateFromToken(token);
             return expiration.before(new Date());
-        } catch (ForbiddenException exception){
-            log.info("Token is invalid or expired: {}", exception.getMessage());
-            return false;
+        } catch (ExpiredJwtException e) {
+            log.error("Token has expired. {}", e.getMessage());
+            log.error("", e.getCause());
+            throw new AuthenticationException("Token has expired");
+        } catch (ForbiddenException e) {
+            log.error("Token Has Forbidden Exception. {}", e.getMessage());
+            log.error("", e.getCause());
+            throw new AuthenticationException(e.getMessage());
         }
     }
 
