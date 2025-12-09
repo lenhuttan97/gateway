@@ -41,22 +41,24 @@ public class JwtUtil {
         return getAllClaimsFromToken(token).getSubject();
     }
 
-    public Date getExpirationDateFromToken(String token) throws ForbiddenException, ExpiredJwtException {
+    public Date getExpirationDateFromToken(String token) throws ForbiddenException, ExpiredJwtException, AuthenticationException {
         return getAllClaimsFromToken(token).getExpiration();
     }
 
     private Boolean isTokenExpired(String token) {
         try {
             final Date expiration = getExpirationDateFromToken(token);
-            return expiration.before(new Date());
+            return expiration.after(new Date());
         } catch (ExpiredJwtException e) {
             log.error("Token has expired. {}", e.getMessage());
             log.error("", e.getCause());
-            throw new AuthenticationException("Token has expired");
+//            throw new BadCredentialsException("Token has expired");
+            return false;
         } catch (ForbiddenException e) {
             log.error("Token Has Forbidden Exception. {}", e.getMessage());
             log.error("", e.getCause());
-            throw new AuthenticationException(e.getMessage());
+//            throw new BadCredentialsException(e.getMessage());
+            return false;
         }
     }
 
@@ -81,6 +83,6 @@ public class JwtUtil {
     }
 
     public Boolean validateToken(String token) {
-        return !isTokenExpired(token);
+        return isTokenExpired(token);
     }
 }
