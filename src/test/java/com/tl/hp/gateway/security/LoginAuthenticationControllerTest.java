@@ -1,6 +1,5 @@
 package com.tl.hp.gateway.security;
 
-import com.tl.hp.gateway.common.ContainersConfig;
 import com.tl.hp.gateway.features.security.dto.LoginAuthenticationRequest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
@@ -15,7 +14,6 @@ import org.springframework.web.reactive.function.BodyInserters;
 
 @ActiveProfiles(value = "test")
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@Import(ContainersConfig.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @Sql(scripts = {"/sql/delete.sql",
         "/sql/users/insert-into-user.sql"}, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_CLASS)

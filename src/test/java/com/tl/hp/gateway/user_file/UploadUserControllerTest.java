@@ -1,6 +1,5 @@
 package com.tl.hp.gateway.user_file;
 
-import com.tl.hp.gateway.common.ContainersConfig;
 import com.tl.hp.gateway.common.WithMockAuthUserRole;
 import com.tl.hp.gateway.common.nextcloud.NextcloudService;
 import com.tl.hp.gateway.features.user_files.UserFileRepository;
@@ -38,7 +37,6 @@ import static org.mockito.Mockito.when;
 @ActiveProfiles(value = "test")
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-@Import(ContainersConfig.class)
 @Sql(scripts = {"/sql/delete.sql",
         "/sql/users/insert-into-user.sql"}, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_CLASS)
 @Sql(scripts = "/sql/delete.sql", executionPhase = Sql.ExecutionPhase.AFTER_TEST_CLASS)
